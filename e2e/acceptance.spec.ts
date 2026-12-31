@@ -21,14 +21,14 @@ test('acceptance: refresh on every route renders real content', async ({ page })
 
 test('acceptance: simulated lazy chunk failure shows error boundary, not blank', async ({ page }) => {
   await page.route('**/assets/WorldPage-*.js', (route) => route.abort());
-  await page.goto('/worlds/words');
+  await page.goto('/worlds/writing');
   await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: /إعادة التحميل/ })).toBeVisible();
   await expect(page.locator('main')).not.toBeEmpty();
 });
 
-test('acceptance: five unbuilt worlds are honest foundation pages with working back link', async ({ page }) => {
-  for (const id of ['words', 'writing', 'games', 'stories', 'listening']) {
+test('acceptance: four unbuilt worlds are honest foundation pages with working back link', async ({ page }) => {
+  for (const id of ['writing', 'games', 'stories', 'listening']) {
     await page.goto(`/worlds/${id}`);
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page.getByText(/صفحة أساس حقيقية/)).toBeVisible();

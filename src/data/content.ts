@@ -73,11 +73,11 @@ export const worlds: World[] = [
     activities: [{ ar: 'اسمع واختر الحرف', de: 'Hören und Buchstaben wählen' }, { ar: 'قارن الأصوات المتشابهة', de: 'Ähnliche Laute vergleichen' }, { ar: 'مختبر الحركات', de: 'Harakat-Labor' }, { ar: 'تحدي الاستماع', de: 'Hör-Challenge' }],
   },
   {
-    id: 'words', glyph: 'ك', accent: 'coral', phase: 2, levels: ['build', 'explore'],
-    title: { ar: 'بناء الكلمات', de: 'Wörter bauen' },
-    description: { ar: 'نركّب الحروف ونقرأ كلمات حقيقية.', de: 'Buchstaben zusammensetzen und echte Wörter lesen.' },
+    id: 'words', glyph: 'ك', accent: 'coral', phase: 2, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'عالم الكلمات', de: 'Wörterwelt' },
+    description: { ar: '33 كلمة بصوت ومعنى وصورة، نبنيها ونقرأها.', de: '33 Wörter mit Klang, Bedeutung und Bild – bauen und lesen.' },
     objective: { ar: 'بناء كلمات من الحروف المتعلمة وفهم معناها بالعربية والألمانية.', de: 'Wörter aus gelernten Buchstaben bauen und ihre Bedeutung auf Arabisch und Deutsch verstehen.' },
-    activities: [{ ar: 'ركّب كلمة', de: 'Wort zusammensetzen' }, { ar: 'اقرأ واختر', de: 'Lesen und wählen' }, { ar: 'مفردات مصورة', de: 'Bildwortschatz' }],
+    activities: [{ ar: 'مفردات مصورة', de: 'Bildwortschatz' }, { ar: 'طابق الصورة والمعنى', de: 'Bild und Bedeutung zuordnen' }, { ar: 'ابنِ الكلمة', de: 'Wort bauen' }, { ar: 'الكلمة في جملة', de: 'Wort im Satz' }],
   },
   {
     id: 'writing', glyph: '✎', accent: 'sky', phase: 3, levels: ['discover', 'build', 'explore'],

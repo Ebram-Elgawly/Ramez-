@@ -121,7 +121,7 @@ test('internal navigation starts at top and back/forward restore scroll', async 
   await page.waitForTimeout(900);
   const homeScroll = await page.evaluate(() => window.scrollY);
   await page.locator('a[href="/worlds/words"]').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('بناء الكلمات');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('عالم الكلمات');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 300));
   await page.goBack();
