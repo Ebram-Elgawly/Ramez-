@@ -1,27 +1,51 @@
-import { lazy, Suspense } from 'react';
+import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { HomePage } from '../routes/HomePage';
+// Letters is the core implemented world: import it eagerly so its route can
+// never sit on an indefinite Suspense fallback if a lazy chunk is slow or
+// fails. Its 28 example-word recordings stay lazy (loaded only on play).
+import { LettersPage } from '../routes/LettersPage';
 
-const LettersPage = lazy(() => import('../routes/LettersPage').then((m) => ({ default: m.LettersPage })));
-const WorldPage = lazy(() => import('../routes/WorldPage').then((module) => ({ default: module.WorldPage })));
-const AdultsPage = lazy(() => import('../routes/AdultsPage').then((module) => ({ default: module.AdultsPage })));
-const NotFoundPage = lazy(() => import('../routes/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
-
-function Loading() {
-  return <p className="route-loading" role="status">RAMEZ…</p>;
+function lazyWithRetry<T extends { default: React.ComponentType }>(load: () => Promise<T>) {
+  return lazy(async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try { return await load(); } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+      }
+    }
+    throw lastError;
+  });
 }
-
-export const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <AppShell />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'worlds/letters', element: <Suspense fallback={<Loading />}><LettersPage /></Suspense> },
-      { path: 'worlds/:worldId', element: <Suspense fallback={<Loading />}><WorldPage /></Suspense> },
-      { path: 'adults', element: <Suspense fallback={<Loading />}><AdultsPage /></Suspense> },
-      { path: '*', element: <Suspense fallback={<Loading />}><NotFoundPage /></Suspense> },
-    ],
-  },
-]);
+const WorldPage = lazyWithRetry(() => import('../routes/WorldPage').then((m) => ({ default: m.WorldPage })));
+const AdultsPage = lazyWithRetry(() => import('../routes/AdultsPage').then((m) => ({ default: m.AdultsPage })));
+const NotFoundPage = lazyWithRetry(() => import('../routes/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+function Loading() {
+  return <div className="route-loading" role="status" aria-live="polite"><p>RAMEZ…</p><p>جارٍ التحميل… · Wird geladen…</p></div>;
+}
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <div className="route-loading" role="alert">
+      <h1>تعذّر تحميل هذه الصفحة · Seite konnte nicht geladen werden</h1>
+      <p>تحقق من الاتصال ثم حاول مرة أخرى. · Prüfe die Verbindung und versuche es noch einmal.</p>
+      <button type="button" className="button button--primary" onClick={() => window.location.reload()}>إعادة التحميل · Neu laden</button>
+    </div>;
+  }
+}
+function lazyRoute(element: ReactNode) {
+  return <RouteErrorBoundary><Suspense fallback={<Loading />}>{element}</Suspense></RouteErrorBoundary>;
+}
+export const router = createBrowserRouter([{
+  path: '/', element: <AppShell />, children: [
+    { index: true, element: <HomePage /> },
+    { path: 'worlds/letters', element: <LettersPage /> },
+    { path: 'worlds/:worldId', element: lazyRoute(<WorldPage />) },
+    { path: 'adults', element: lazyRoute(<AdultsPage />) },
+    { path: '*', element: lazyRoute(<NotFoundPage />) },
+  ],
+}]);

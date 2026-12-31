@@ -63,7 +63,7 @@ export function LettersPage() {
       <h2 id="letters-title">{ar ? 'اختر حرفًا' : 'Wähle einen Buchstaben'}</h2>
       <div className="letter-grid">
         {letters.map((letter) => <button key={letter.id} type="button" className="letter-card"
-          aria-pressed={selected.id === letter.id} aria-label={`${letter.nameAr} ${letter.glyph}`}
+          aria-pressed={selected.id === letter.id}
           data-discovered={progress.discovered.includes(`letter-${letter.id}`)} onClick={() => select(letter)}>
           <span lang="ar" dir="rtl">{letter.glyph}</span><small>{ar ? letter.nameAr : letter.nameDe}</small>
         </button>)}
@@ -75,6 +75,9 @@ export function LettersPage() {
       <div>
         <h2 id="letter-detail-title">{ar ? `حرف ${selected.nameAr}` : `Der Buchstabe ${selected.nameDe}`}</h2>
         <p><strong lang="ar" dir="rtl">{selected.exampleAr}</strong> — {selected.exampleDe}</p>
+        <p className="hint">{ar
+          ? `اسم الحرف: «${selected.nameAr}». التسجيل ينطق كلمة تبدأ بهذا الحرف: «${selected.exampleAr}».`
+          : `Name des Buchstabens: „${selected.nameDe}“. Die Aufnahme spricht ein Wort, das mit diesem Buchstaben beginnt: „${selected.exampleAr}“ (${selected.exampleDe}).`}</p>
         <p>{selected.connects
           ? (ar ? 'هذا الحرف يتصل بالحرف الذي بعده.' : 'Dieser Buchstabe verbindet sich mit dem nächsten.')
           : (ar ? 'هذا من الحروف الستة التي لا تتصل بما بعدها: ا د ذ ر ز و.' : 'Einer der sechs Buchstaben, die sich nicht mit dem nächsten verbinden: ا د ذ ر ز و.')}</p>
@@ -95,7 +98,7 @@ export function LettersPage() {
       <ChoiceActivity locale={locale} answerId={String(selected.id)}
         hint={ar ? `الكلمة التي سمعتها هي «${selected.exampleAr}». انظر إلى أول حرف فيها.` : `Das gehörte Wort ist „${selected.exampleAr}“ (${selected.exampleDe}). Schau auf seinen ersten Buchstaben.`}
         onResult={(correct) => record(`letters-listen-${selected.id}-${level}`, correct)}
-        choices={choices.map((l) => ({ id: String(l.id), ariaLabel: `${l.nameAr} ${l.glyph}`,
+        choices={choices.map((l) => ({ id: String(l.id), ariaLabel: `${l.glyph} ${l.nameAr}`,
           label: <span className="choice-letter" lang="ar" dir="rtl">{level === 'explore' ? l.forms[2] : l.glyph}</span> }))} />
       {level !== 'discover' && <p className="hint">{ar
         ? `تحدي إضافي: ابحث عن ${selected.glyph} داخل كلمة «${selected.exampleAr}».`
