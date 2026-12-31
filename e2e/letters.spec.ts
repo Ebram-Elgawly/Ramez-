@@ -7,9 +7,10 @@ test('letters world: 28 letters, audio, activity feedback, progress', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('عالم الحروف');
   await expect(page.locator('.letter-card')).toHaveCount(28);
   await page.getByRole('button', { name: /تاء ت/ }).click();
-  await expect(page.getByText('تفاح')).toBeVisible();
-  await expect(page.getByText(/استمع إلى اسم الحرف وصوته/)).toBeVisible();
-  await page.getByRole('button', { name: /اسمع اسم الحرف وصوته/ }).click();
+  await expect(page.getByText('تفاح', { exact: true })).toBeVisible();
+  await expect(page.getByText(/استمع إلى كلمة المثال/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /اسمع اسم الحرف/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /اسمع كلمة المثال «تفاح»/ }).click();
   await page.locator('.choice-button').filter({ hasText: 'ت' }).first().click();
   await expect(page.getByText(/رائع، أحسنت/)).toBeVisible();
   await expect(page.getByText(/أنشطة مكتملة: 1/)).toBeVisible();
