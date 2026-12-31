@@ -1,15 +1,16 @@
 # Development roadmap (proposed; no phase started)
+Audience: children aged 6–10 (owner-approved), ability-based levels Discover (6–7), Build (8–9), Explore (10). Strategy: [TARGET_AUDIENCE_AND_UX_STRATEGY.md](TARGET_AUDIENCE_AND_UX_STRATEGY.md). Phase 1 detail: [PHASE_1_SPECIFICATION.md](PHASE_1_SPECIFICATION.md).
 
 ## Phase 1 — Architecture & Design System
-- Objectives: Stack confirmation, tokens, typography, mascot/icon direction, IA/world map, content model, privacy defaults.
+- Objectives: Stack confirmation, tokens, typography, mascot/icon direction, IA/world map, content model, privacy defaults, per the Phase 1 specification for ages 6–10.
 - Deliverables: Design system docs, tokens, route map, content schemas, prototype shell screens (no full app).
-- Dependencies: Owner answers G1–G5.
+- Dependencies: Owner approval to start Phase 1; answers on stack, photo feature, persistence, asset rights.
 - Acceptance criteria: owner review of the phase deliverable; no dead links; privacy defaults intact; evidence-labelled report.
 - Testing: Vitest for logic/content, Playwright + axe at 375/390/768/1024/1440/1920, keyboard and reduced-motion checks, Lighthouse where relevant.
 - Definition of Done: criteria met, tests actually run and reported honestly, docs updated, explicit owner approval before the next phase.
 
 ## Phase 2 — Application Shell & Core Learning
-- Objectives: Shell, navigation, home/world map, 28 letters, forms, non-connectors, harakat, pronunciation.
+- Objectives: Shell, navigation, home/world map, level switcher, 28 letters, forms, non-connectors, harakat, pronunciation (Level 1 audio-first).
 - Deliverables: Routed shell + core learning routes.
 - Dependencies: Phase 1 gate.
 - Acceptance criteria: owner review of the phase deliverable; no dead links; privacy defaults intact; evidence-labelled report.
