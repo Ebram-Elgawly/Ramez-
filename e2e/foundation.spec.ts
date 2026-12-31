@@ -15,13 +15,13 @@ test('home is Arabic RTL, level switch and German LTR work', async ({ page }) =>
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('كل حرف');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('بَطَلَ');
   await page.getByRole('button', { name: /ابنِ/ }).click();
   await expect(page.getByText('طريقك الحالي: ابنِ')).toBeVisible();
   await page.getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Jeder Buchstabe');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Champion');
   expect(errors).toEqual([]);
 });
 

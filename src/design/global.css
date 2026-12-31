@@ -181,3 +181,41 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 @media(max-width:900px){.letter-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:768px){.letters-hero,.letter-detail{grid-template-columns:1fr}.forms-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.letter-grid{grid-template-columns:repeat(3,1fr)}.letter-card{min-height:6rem}.choice-button{min-width:5rem;min-height:5rem}}
+
+/* Master Phase B — original identity restoration */
+.hero--sky{position:relative;isolation:isolate;padding-inline:clamp(1rem,3vw,2.5rem);margin-top:1.5rem;border-radius:2.5rem;background:linear-gradient(180deg,#bfe6f7 0%,#e8f6fd 55%,#fff3d6 100%);border:2px solid #a8d8ef;box-shadow:var(--shadow-card);overflow:hidden}
+.sky-decor{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.cloud{position:absolute;width:9rem;height:2.8rem;border-radius:999px;background:rgb(255 255 255/.9)}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud::before{width:4rem;height:4rem;top:-2rem;inset-inline-start:1.2rem}
+.cloud::after{width:3rem;height:3rem;top:-1.4rem;inset-inline-end:1rem}
+.cloud--one{top:3.2rem;inset-inline-start:4%}
+.cloud--two{top:1.6rem;inset-inline-end:8%;transform:scale(.75)}
+.cloud--three{bottom:2.2rem;inset-inline-start:38%;transform:scale(.6);opacity:.8}
+.star{position:absolute;color:var(--color-marigold);font-size:1.6rem;animation:star-twinkle 2.6s ease-in-out infinite}
+.star--one{top:18%;inset-inline-start:46%}.star--two{top:10%;inset-inline-end:30%;animation-delay:.7s}.star--three{bottom:22%;inset-inline-end:6%;animation-delay:1.3s}
+@keyframes star-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.35) rotate(20deg)}}
+.rainbow{position:absolute;bottom:-7rem;inset-inline-end:-3rem;width:18rem;height:18rem;border-radius:50%;border:1.1rem solid rgb(217 79 61/.35);box-shadow:0 0 0 1.1rem rgb(231 154 22/.35),0 0 0 2.2rem rgb(77 124 89/.3),0 0 0 3.3rem rgb(40 120 165/.3)}
+.button--adventure{font-size:1.2rem;padding:.9rem 2rem;background:linear-gradient(135deg,var(--color-coral),#b93a28);box-shadow:0 12px 26px rgb(217 79 61/.35)}
+.button--adventure:hover{background:linear-gradient(135deg,#c94330,#a83224)}
+.progress-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:1.2rem;padding:.8rem 1rem;background:rgb(255 255 255/.85);border:2px solid var(--color-border);border-radius:var(--radius-pill);font-weight:900}
+.progress-strip progress{flex:1 1 8rem;height:1rem;accent-color:var(--color-marigold)}
+.progress-strip__stars{color:var(--color-marigold);font-size:1.4rem}
+.progress-strip a{color:var(--color-primary-strong)}
+.jamal{position:relative;width:min(96%,30rem);height:auto;filter:drop-shadow(0 22px 28px rgb(24 51 47/.18));animation:mascot-bob 4.5s ease-in-out infinite}
+.jamal__shadow{fill:rgb(24 51 47/.14)}
+.jamal__body,.jamal__neck,.jamal__head{fill:#e8b06e}
+.jamal__blanket{fill:var(--color-coral)}
+.jamal__cap{fill:var(--color-primary)}
+.jamal__pompom{fill:var(--color-marigold)}
+.jamal__eye,.jamal__nostril{fill:var(--color-ink)}
+.jamal__smile,.jamal__ears,.jamal__legs{fill:none;stroke:var(--color-ink);stroke-width:6;stroke-linecap:round}
+.jamal__legs{stroke:#c98d4b;stroke-width:15}
+.jamal__letter{fill:white;font-family:var(--font-arabic);font-size:52px;font-weight:900}
+.jamal__spark{fill:var(--color-marigold)}
+.jamal__spark--coral{fill:var(--color-coral)}
+.rami-badge{position:absolute;bottom:0;inset-inline-start:0;display:flex;align-items:center;gap:.6rem;max-width:15rem;padding:.5rem .9rem;background:rgb(255 255 255/.92);border:2px solid var(--color-border);border-radius:var(--radius-pill);box-shadow:var(--shadow-card)}
+.rami-badge .mascot{width:3.4rem;animation:none}
+.rami-badge p{margin:0;font-weight:900;font-size:.95rem;line-height:1.35}
+.world-card__dual{font-size:.85rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--color-coral-text)}
+@media(max-width:640px){.rami-badge{position:static;margin-top:.5rem}.hero--sky{border-radius:1.8rem}}
