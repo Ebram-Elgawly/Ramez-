@@ -79,7 +79,7 @@ export function LettersPage() {
           ? (ar ? 'هذا الحرف يتصل بالحرف الذي بعده.' : 'Dieser Buchstabe verbindet sich mit dem nächsten.')
           : (ar ? 'هذا من الحروف الستة التي لا تتصل بما بعدها: ا د ذ ر ز و.' : 'Einer der sechs Buchstaben, die sich nicht mit dem nächsten verbinden: ا د ذ ر ز و.')}</p>
         <button type="button" className="button button--primary" onClick={() => void play(selected)}>
-          🔊 {ar ? 'اسمع النطق الأصلي' : 'Originalklang hören'}</button>
+          🔊 {ar ? 'اسمع اسم الحرف وصوته' : 'Buchstabenname und -laut hören'}</button>
         {audioError && <p role="alert">{ar ? 'تعذر تشغيل الصوت الآن.' : 'Der Klang konnte nicht abgespielt werden.'}</p>}
         <div className="forms-grid">
           {selected.forms.map((form, i) => <div key={formLabels[i]}><span lang="ar" dir="rtl">{form}</span><small>{formLabels[i]}</small></div>)}
@@ -90,7 +90,7 @@ export function LettersPage() {
     <ActivityShell locale={locale}
       title={ar ? 'اسمع واختر الحرف' : 'Hören und Buchstaben wählen'}
       objective={ar ? 'هدف النشاط: تمييز الحرف' : 'Ziel: Buchstaben erkennen'}
-      instruction={ar ? 'اضغط زر الصوت، ثم اختر الحرف الذي سمعته.' : 'Tippe auf den Klang und wähle dann den Buchstaben, den du gehört hast.'}>
+      instruction={ar ? 'اضغط زر الصوت واستمع إلى اسم الحرف وصوته، ثم اختر الحرف الصحيح.' : 'Tippe auf den Klang, höre den Namen und Laut des Buchstabens und wähle dann den richtigen Buchstaben.'}>
       <button type="button" className="button button--secondary" onClick={() => void play(selected)}>🔊 {ar ? 'تشغيل الصوت' : 'Klang abspielen'}</button>
       <ChoiceActivity locale={locale} answerId={String(selected.id)}
         hint={ar ? `يبدأ مثال الحرف «${selected.exampleAr}» بهذا الصوت.` : `Das Beispiel „${selected.exampleAr}“ (${selected.exampleDe}) beginnt mit diesem Klang.`}
