@@ -4,3 +4,8 @@
 - Planning: [Phase 0.75 decisions](planning/PHASE_0_75_DECISIONS.md) · [Target audience & UX strategy (ages 6–10)](planning/TARGET_AUDIENCE_AND_UX_STRATEGY.md) · [Phase 1 specification](planning/PHASE_1_SPECIFICATION.md) · [Development roadmap](planning/DEVELOPMENT_ROADMAP.md) · [Risk register](planning/RISK_REGISTER.md)
 - Implementation: [Phase 1 implementation report](planning/PHASE_1_IMPLEMENTATION_REPORT.md)
 Evidence rule: verified findings, unverified findings, recommendations, and owner-approval decisions are kept distinct. Phase 1 was owner-approved and implemented; Phase 2 requires separate explicit approval.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](planning/GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

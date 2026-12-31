@@ -1,6 +1,6 @@
 # RAMEZ Phase 1 implementation report
 
-Status: **implemented locally and ready for owner review; not deployed.** Owner approval on 2026-12-31 authorized Phase 1, target ages 6–10, and React + TypeScript + Vite + React Router + Cloudflare Pages preparation. Phase 2 is not authorized by this report.
+Status: **implemented and awaiting final owner acceptance; not deployed.** Owner approval on 2026-12-31 authorized Phase 1, target ages 6–10, and React + TypeScript + Vite + React Router + Cloudflare Pages preparation. Phase 2 is not authorized by this report.
 
 ## Implemented
 
@@ -63,3 +63,8 @@ docs/           audits, architecture, planning, this report
 ## Recommended next gate
 
 Owner visual/product review of Phase 1. If approved, Phase 2 should implement the shell refinements plus core learning: 28 letters, forms, six non-connectors, harakat, and pronunciation with verified content/audio rights.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

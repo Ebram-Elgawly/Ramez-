@@ -17,4 +17,9 @@ No LICENSE added. Recommended: all rights reserved until the owner decides; asse
 ## G. Questions requiring owner approval
 1. Approve stack (React+Vite) or choose Astro/Next? 2. Primary mode emphasis within ages 6–10 (child-first with separate teacher/parent areas recommended)? 3. Photo personalization: remove, local-only, or defer? 4. Progress persistence: session-only, local non-personal, or accounts later? 5. Asset/content ownership evidence, or recreate everything? 6. Handwriting OCR in scope (external service) or out? 7. Domain, hosting account, and legal-review path for Datenschutz/Impressum? 8. Repository name (trailing hyphen) and visibility? 9. Approve Phase 1 start?
 ## H. Readiness
-Documentation is ready for owner review. Phase 1 was owner-approved and implemented; unresolved G3–G8 decisions remain, and Phase 2 requires separate explicit approval.
+Documentation is awaiting final owner acceptance. Phase 1 was owner-approved and implemented; unresolved G3–G8 decisions remain, and Phase 2 requires separate explicit approval.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

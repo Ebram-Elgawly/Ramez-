@@ -56,3 +56,8 @@ Audience: children aged 6–10 (owner-approved), ability-based levels Discover (
 - Acceptance criteria: owner review of the phase deliverable; no dead links; privacy defaults intact; evidence-labelled report.
 - Testing: Vitest for logic/content, Playwright + axe at 375/390/768/1024/1440/1920, keyboard and reduced-motion checks, Lighthouse where relevant.
 - Definition of Done: criteria met, tests actually run and reported honestly, docs updated, explicit owner approval before the next phase.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

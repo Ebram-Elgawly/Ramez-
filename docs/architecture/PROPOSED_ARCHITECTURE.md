@@ -12,3 +12,8 @@ React + TypeScript + Vite SPA with React Router, prerendered landing/content rou
 - Security headers (CSP, HSTS, COOP/CORP, Permissions-Policy, Referrer-Policy), no third-party scripts by default.
 ## Testing & deployment
 Vitest for content/logic, Playwright + axe for routes/viewports/keyboard, Lighthouse budgets. GitHub → Cloudflare Pages: production branch `main`, preview deployments per branch/PR, build `npm run build`, output `dist`, no secrets in repo, verify deployed commit/headers/routes after deploy, rollback by redeploying the previous known-good deployment/commit. Exact commands are finalized in Phase 1 once the stack is approved.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](../planning/GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

@@ -1,6 +1,6 @@
 # RAMEZ target audience and UX strategy — ages 6–10
 
-Status: **Owner-approved target audience (2026-12-31): children aged 6–10.** Secondary audience: teachers, parents, and educational supervisors. Everything else in this document is a recommendation/specification for owner review; it does not authorize Phase 1, application code, dependencies, assets, or deployment. Audit findings and unresolved privacy/copyright risks from Phase 0/0.5 remain in force.
+Status: **Owner-approved target audience (2026-12-31): children aged 6–10.** Secondary audience: teachers, parents, and educational supervisors. Everything else in this document is a recommendation/specification for owner review; Phase 1 was subsequently owner-approved and implemented; this document does not authorize Phase 2 or deployment. Audit findings and unresolved privacy/copyright risks from Phase 0/0.5 remain in force.
 
 ## 1. Audience principle: ability before age
 Children aged 6–10 differ widely in reading, writing, language background, motor control, attention, and prior Arabic/German exposure. RAMEZ therefore organizes experience by **recommended learning level**, never by hard age lock. A child may move up or down freely; level selection is presented as a friendly path choice (for example “Start / Grow / Challenge”), not as a test, grade, or public label. No child account or personal profile is needed to choose a level.
@@ -76,3 +76,8 @@ Stack approval; photo personalization (remove/local-only/defer); progress persis
 
 ## 8. Readiness
 Documentation now consistently targets ages 6–10 with three ability-based levels. Phase 1 is specified but **implemented — see PHASE_1_IMPLEMENTATION_REPORT.md**; it requires explicit owner approval, ideally with answers on stack, photo feature, persistence, and asset rights.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.

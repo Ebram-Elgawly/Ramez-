@@ -1,6 +1,6 @@
 # RAMEZ Phase 1 specification — architecture & design system (implemented — see PHASE_1_IMPLEMENTATION_REPORT.md)
 
-Status: specification only. No code, components, dependencies, assets, or deployment are authorized by this document. Target audience: **children aged 6–10** (owner-approved 2026-12-31), levels Discover (6–7), Build (8–9), Explore (10), ability-based and freely switchable. See [TARGET_AUDIENCE_AND_UX_STRATEGY.md](TARGET_AUDIENCE_AND_UX_STRATEGY.md).
+Status: **implemented in Phase 1 and awaiting final owner acceptance; not deployed.** This specification records the approved foundation; it does not authorize Phase 2. Target audience: **children aged 6–10** (owner-approved 2026-12-31), levels Discover (6–7), Build (8–9), Explore (10), ability-based and freely switchable. See [TARGET_AUDIENCE_AND_UX_STRATEGY.md](TARGET_AUDIENCE_AND_UX_STRATEGY.md).
 
 ## Information architecture
 - Home / world map (level-aware entry, mascot guide, continue/review cue if persistence is approved).
@@ -37,4 +37,9 @@ React + TypeScript + Vite + React Router, CSS design tokens, Canvas/SVG, native 
 Vitest for content/logic (28 letters, forms, non-connectors, harakat, word data); Playwright + axe across the six viewports; keyboard/reduced-motion/RTL tests; audio playback and canvas pointer tests; privacy tests (no network transmission of names/photos, session clear on shared devices); Lighthouse budgets (protect Phase 0.5 performance 100, raise accessibility above 91); content review checklist for Arabic/German accuracy. Report only tests actually run.
 
 ## Phase 1 deliverables and gate
-Deliverables: approved IA/route map, design tokens, typography/color decisions, component inventory with states, mascot/icon direction, content schemas, privacy defaults, prototype shell screens. Gate: explicit owner approval before Phase 1 starts and again before Phase 2.
+Deliverables: approved IA/route map, design tokens, typography/color decisions, component inventory with states, mascot/icon direction, content schemas, privacy defaults, prototype shell screens. Gate: Phase 1 was owner-approved and implemented; explicit owner acceptance and separate approval are required before Phase 2.
+
+
+## Phase 1.5 product identity (owner-approved)
+
+RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.
