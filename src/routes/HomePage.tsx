@@ -66,7 +66,7 @@ export function HomePage() {
         </p>
       </section>
 
-      <section className="section" id="worlds" aria-labelledby="worlds-title">
+      <section className="section" id="worlds" tabIndex={-1} aria-labelledby="worlds-title">
         <div className="section-heading">
           <p className="eyebrow">{locale === 'ar' ? 'خريطة العوالم' : 'Weltenkarte'}</p>
           <h2 id="worlds-title">{locale === 'ar' ? 'إلى أين نسافر اليوم؟' : 'Wohin reisen wir heute?'}</h2>

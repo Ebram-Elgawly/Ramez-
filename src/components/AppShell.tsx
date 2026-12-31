@@ -1,9 +1,23 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { copy, useApp } from '../app/AppContext';
 
 export function AppShell() {
   const { locale, setLocale, reducedMotion, setReducedMotion, largeText, setLargeText } = useApp();
   const t = copy[locale];
+  const location = useLocation();
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        target.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, location.key, location.pathname, reducedMotion]);
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">{t.skip}</a>
@@ -18,8 +32,9 @@ export function AppShell() {
           <NavLink to="/adults">{t.adults}</NavLink>
         </nav>
         <div className="header-actions">
-          <button type="button" className="button button--quiet" onClick={() => setLocale(locale === 'ar' ? 'de' : 'ar')}>
-            {t.language}
+          <button type="button" className="button button--quiet language-button" onClick={() => setLocale(locale === 'ar' ? 'de' : 'ar')}>
+            <svg className="language-button__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+            <span>{t.language}</span>
           </button>
           <details className="settings">
             <summary>{t.settings}</summary>

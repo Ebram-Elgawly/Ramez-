@@ -13,9 +13,16 @@ interface AppState {
 }
 
 const Context = createContext<AppState | null>(null);
+export const LOCALE_STORAGE_KEY = 'ramez-locale';
+function initialLocale(): Locale {
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return saved === 'de' || saved === 'ar' ? saved : 'ar';
+  } catch { return 'ar'; }
+}
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('ar');
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   const [level, setLevel] = useState<LevelId>('discover');
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -26,6 +33,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
     document.title = locale === 'ar' ? 'RAMEZ | رحلة الحروف' : 'RAMEZ | Buchstabenreise';
+    try { window.localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch { /* storage unavailable: session-only */ }
   }, [locale]);
 
   useEffect(() => {
