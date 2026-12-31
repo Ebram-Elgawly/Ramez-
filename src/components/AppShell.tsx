@@ -1,13 +1,17 @@
-import { useEffect } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigationType } from 'react-router-dom';
 import { copy, useApp } from '../app/AppContext';
 
 export function AppShell() {
   const { locale, setLocale, reducedMotion, setReducedMotion, largeText, setLargeText } = useApp();
   const t = copy[locale];
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const initialLocationKey = useRef(location.key);
   useEffect(() => {
     if (!location.hash) return;
+    // On Back/Forward, ScrollRestoration owns the position; only honour the hash on first load or a fresh navigation.
+    if (navigationType === 'POP' && location.key !== initialLocationKey.current) return;
     const id = decodeURIComponent(location.hash.slice(1));
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(id);
@@ -17,9 +21,10 @@ export function AppShell() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [location.hash, location.key, location.pathname, reducedMotion]);
+  }, [location.hash, location.key, location.pathname, navigationType, reducedMotion]);
   return (
     <div className="app-shell">
+      <ScrollRestoration />
       <a className="skip-link" href="#main-content">{t.skip}</a>
       <header className="site-header">
         <Link className="brand" to="/">

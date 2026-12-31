@@ -111,3 +111,23 @@ test('language icon does not overlap label in RTL or LTR', async ({ page }) => {
     await page.getByRole('button', { name }).click();
   }
 });
+
+
+test('internal navigation starts at top and back/forward restore scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'العوالم' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await page.waitForTimeout(900);
+  const homeScroll = await page.evaluate(() => window.scrollY);
+  await page.locator('a[href="/worlds/words"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('بناء الكلمات');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.goBack();
+  await expect(page).toHaveURL(/#worlds$/);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - homeScroll)).toBeLessThan(120);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/worlds\/words$/);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - 300)).toBeLessThan(120);
+});
