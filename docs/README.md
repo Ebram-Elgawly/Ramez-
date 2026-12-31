@@ -12,4 +12,4 @@ RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 w
 
 ## Phase 2 blueprint (planning only)
 
-[PHASE_2_IMPLEMENTATION_BLUEPRINT.md](planning/PHASE_2_IMPLEMENTATION_BLUEPRINT.md) — legacy Higgsfield inventory, asset-rights report, migration mapping, gaps, architecture, roadmap, and owner decisions. Implementation requires explicit owner approval.
+[PHASE_2_IMPLEMENTATION_BLUEPRINT.md](planning/PHASE_2_IMPLEMENTATION_BLUEPRINT.md) — legacy Higgsfield inventory, asset-rights report, migration mapping, gaps, architecture, roadmap, and owner decisions. Implementation requires explicit owner approval. Owner legacy-reuse authorization recorded 2026-12-31 for owner-owned Higgsfield content/assets; third-party assets still require verification. See [LEGACY_ASSET_MIGRATION_MANIFEST.md](planning/LEGACY_ASSET_MIGRATION_MANIFEST.md). No asset migrated yet.
