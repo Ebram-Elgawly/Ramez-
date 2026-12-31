@@ -1,0 +1,4 @@
+# Sounds World Implementation Report
+Implemented `/worlds/sounds`: Listen & Choose, Same/Different, Similar-sound comparison (س/ص، ت/ط، د/ض، ح/ه، ع/غ، ق/ك، ث/ذ، ظ/ذ، خ/غ), visual Harakat Lab (fatha/kasra/damma/sukoon/shadda/tanween) with syllable choice activity, 5-round Listening Challenge. Discover/Build/Explore adapt choice counts (3/4/6). Arabic RTL/German LTR. Local progress: `sound-<id>` discovered, `sounds-*` completed in existing `ramez-progress-v1`; Letters progress preserved.
+Audio honesty: recovered recordings pronounce example words, not isolated letter sounds; every label/instruction says so. No original haraka recordings verified, so harakat cards are visual only.
+Tests: typecheck pass; Vitest 12/12; build pass; Playwright 29/29 (incl. sounds activities, progress persistence, German, 320px, axe).

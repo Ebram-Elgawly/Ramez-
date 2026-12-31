@@ -66,11 +66,11 @@ export const worlds: World[] = [
     activities: [{ ar: 'بطاقات الحروف', de: 'Buchstabenkarten' }, { ar: 'أشكال الحرف', de: 'Buchstabenformen' }, { ar: 'اسمع واختر', de: 'Hören und wählen' }],
   },
   {
-    id: 'sounds', glyph: 'َ', accent: 'marigold', phase: 2, levels: ['discover', 'build'],
+    id: 'sounds', glyph: 'َ', accent: 'marigold', phase: 2, levels: ['discover', 'build', 'explore'],
     title: { ar: 'الأصوات والحركات', de: 'Laute & Harakat' },
     description: { ar: 'فتحة وضمة وكسرة تصنع موسيقى الكلمة.', de: 'Fatha, Damma und Kasra machen die Musik der Wörter.' },
     objective: { ar: 'ربط علامات التشكيل بالصوت الصحيح داخل مقاطع وكلمات قصيرة.', de: 'Vokalzeichen mit dem richtigen Laut in Silben und kurzen Wörtern verbinden.' },
-    activities: [{ ar: 'مختبر الحركات', de: 'Harakat-Labor' }, { ar: 'مقاطع صوتية', de: 'Silbenklänge' }, { ar: 'استمع وكرر', de: 'Hören und nachsprechen' }],
+    activities: [{ ar: 'اسمع واختر الحرف', de: 'Hören und Buchstaben wählen' }, { ar: 'قارن الأصوات المتشابهة', de: 'Ähnliche Laute vergleichen' }, { ar: 'مختبر الحركات', de: 'Harakat-Labor' }, { ar: 'تحدي الاستماع', de: 'Hör-Challenge' }],
   },
   {
     id: 'words', glyph: 'ك', accent: 'coral', phase: 2, levels: ['build', 'explore'],
