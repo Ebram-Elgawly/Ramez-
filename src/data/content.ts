@@ -80,11 +80,11 @@ export const worlds: World[] = [
     activities: [{ ar: 'مفردات مصورة', de: 'Bildwortschatz' }, { ar: 'طابق الصورة والمعنى', de: 'Bild und Bedeutung zuordnen' }, { ar: 'ابنِ الكلمة', de: 'Wort bauen' }, { ar: 'الكلمة في جملة', de: 'Wort im Satz' }],
   },
   {
-    id: 'writing', glyph: '✎', accent: 'sky', phase: 3, levels: ['discover', 'build', 'explore'],
-    title: { ar: 'استوديو الكتابة', de: 'Schreibstudio' },
-    description: { ar: 'نتتبّع، نكتب، ونرى الحرف يولد.', de: 'Nachspuren, schreiben und sehen, wie ein Buchstabe entsteht.' },
+    id: 'writing', glyph: '✎', accent: 'sky', phase: 2, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'عالم الكتابة', de: 'Schreibwelt' },
+    description: { ar: 'نتتبّع الحروف ونكتب الكلمات من اليمين.', de: 'Buchstaben nachspuren und Wörter von rechts schreiben.' },
     objective: { ar: 'تعلّم اتجاه كتابة الحروف وترتيب خطواتها بأدوات لمس ولوحة مفاتيح بديلة.', de: 'Schreibrichtung und Strichfolge mit Touch und einer Tastatur-Alternative lernen.' },
-    activities: [{ ar: 'تتبّع الحرف', de: 'Buchstaben nachspuren' }, { ar: 'كتابة حرة', de: 'Frei schreiben' }, { ar: 'خطوة بخطوة', de: 'Schritt für Schritt' }],
+    activities: [{ ar: 'تتبّع الحرف واكتبه', de: 'Buchstaben nachspuren' }, { ar: 'أشكال الحرف', de: 'Buchstabenformen' }, { ar: 'انسخ الكلمة', de: 'Wort abschreiben' }],
   },
   {
     id: 'games', glyph: '★', accent: 'berry', phase: 4, levels: ['discover', 'build', 'explore'],

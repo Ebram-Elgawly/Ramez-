@@ -232,3 +232,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .build-slots span{display:grid;place-items:center;min-width:3.6rem;min-height:4.4rem;padding:.4rem;border:3px dashed var(--color-primary);border-radius:var(--radius-md);background:var(--color-primary-soft);font-family:var(--font-arabic);font-size:2.4rem;font-weight:900}
 .choice-button:disabled{opacity:.35;cursor:default}
 @media(max-width:480px){.word-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.build-slots span{min-width:2.8rem}}
+.writing-canvas{display:block;width:100%;aspect-ratio:100/62;background:var(--color-paper);border:3px solid var(--color-border);border-radius:var(--radius-lg);touch-action:none;cursor:crosshair}
+.writing-baseline{stroke:var(--color-primary);stroke-width:.5;stroke-dasharray:2 1.5;opacity:.6}
+.writing-guide{font-family:var(--font-arabic);font-size:34px;font-weight:900;fill:var(--color-primary-strong)}
+.pen-color{width:3rem;height:3rem;border-radius:50%;border:3px solid var(--color-border);cursor:pointer}
+.pen-color[aria-pressed="true"]{border-color:var(--color-ink,#111827);transform:scale(1.12)}
