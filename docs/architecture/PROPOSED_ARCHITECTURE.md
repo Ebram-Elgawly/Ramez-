@@ -1,4 +1,4 @@
-# Proposed architecture (recommendation, not approved)
+# Architecture (owner-approved stack; Phase 1 implemented)
 Audience constraint (owner-approved): children aged 6–10, ability-based levels Discover/Build/Explore, secondary teachers/parents/supervisors. Architecture must support level-tagged content, audio-first Level 1 UX, large targets, RTL Arabic with isolated German LTR scaffolding, and shared classroom tablets. See planning/TARGET_AUDIENCE_AND_UX_STRATEGY.md and planning/PHASE_1_SPECIFICATION.md.
 ## Recommendation
 React + TypeScript + Vite SPA with React Router, prerendered landing/content routes where practical, deployed to Cloudflare Pages. Rationale: the product is primarily interactive (games, canvas tracing, audio, stateful lessons); a component model with route-level code splitting fits better than document-first islands, while Next.js SSR/accounts are unnecessary complexity and a larger privacy surface for a no-backend, no-child-account product. Astro remains a credible alternative if SEO content pages dominate; Next.js only if accounts/SSR become approved requirements.

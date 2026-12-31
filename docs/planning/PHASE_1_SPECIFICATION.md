@@ -1,4 +1,4 @@
-# RAMEZ Phase 1 specification — architecture & design system (not started)
+# RAMEZ Phase 1 specification — architecture & design system (implemented — see PHASE_1_IMPLEMENTATION_REPORT.md)
 
 Status: specification only. No code, components, dependencies, assets, or deployment are authorized by this document. Target audience: **children aged 6–10** (owner-approved 2026-12-31), levels Discover (6–7), Build (8–9), Explore (10), ability-based and freely switchable. See [TARGET_AUDIENCE_AND_UX_STRATEGY.md](TARGET_AUDIENCE_AND_UX_STRATEGY.md).
 
@@ -30,8 +30,8 @@ Purposeful, brief, interruptible; stroke-order animation for letter formation; c
 ## Accessibility standards
 WCAG 2.2 AA target; keyboard operability; visible focus; screen-reader semantics and live feedback; contrast AA; targets ≥44px (48–56px preferred); audio transcripts/alternatives; canvas alternatives; RTL/LTR correctness; axe + manual keyboard/screen-reader checks as release gates. BFSG applicability to be confirmed in legal review.
 
-## Technical architecture (recommendation pending stack approval)
-React + TypeScript + Vite + React Router, CSS design tokens, Canvas/SVG, native audio first (Howler only if needed), typed content modules separate from components, route-level code splitting, no backend/accounts/analytics/cloud photos/external OCR initially, session-only names, self-hosted fonts, security headers, Cloudflare Pages. Alternatives (Astro, Next.js) compared in architecture doc; owner approval required.
+## Technical architecture (owner-approved stack)
+React + TypeScript + Vite + React Router, CSS design tokens, Canvas/SVG, native audio first (Howler only if needed), typed content modules separate from components, route-level code splitting, no backend/accounts/analytics/cloud photos/external OCR initially, session-only names, self-hosted fonts, security headers, Cloudflare Pages. Alternatives (Astro, Next.js) compared in architecture doc; implemented in Phase 1 foundation; later phases require separate approval.
 
 ## Testing strategy
 Vitest for content/logic (28 letters, forms, non-connectors, harakat, word data); Playwright + axe across the six viewports; keyboard/reduced-motion/RTL tests; audio playback and canvas pointer tests; privacy tests (no network transmission of names/photos, session clear on shared devices); Lighthouse budgets (protect Phase 0.5 performance 100, raise accessibility above 91); content review checklist for Arabic/German accuracy. Report only tests actually run.

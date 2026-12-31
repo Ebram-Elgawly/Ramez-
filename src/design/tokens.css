@@ -1,0 +1,40 @@
+:root {
+  --color-paper: #fff7e6;
+  --color-paper-strong: #fffdf7;
+  --color-surface: #ffffff;
+  --color-ink: #18332f;
+  --color-muted: #49665f;
+  --color-primary: #0f5c55;
+  --color-primary-strong: #08463f;
+  --color-primary-soft: #d9f0e8;
+  --color-coral: #d94f3d;
+  --color-coral-text: #a83224;
+  --color-coral-soft: #ffe1d8;
+  --color-marigold: #e79a16;
+  --color-marigold-soft: #ffefc2;
+  --color-sky: #2878a5;
+  --color-sky-soft: #dcefff;
+  --color-berry: #8b3a62;
+  --color-berry-soft: #f8dfec;
+  --color-sage: #4d7c59;
+  --color-sage-soft: #e1efdf;
+  --color-border: #d8e2d5;
+  --color-focus: #7a2e0e;
+  --font-arabic: "Noto Naskh Arabic", "Traditional Arabic", "Geeza Pro", serif;
+  --font-ui: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-german: Inter, "Segoe UI", Arial, sans-serif;
+  --text-sm: .95rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.35rem;
+  --text-xl: clamp(1.8rem, 4vw, 2.7rem);
+  --text-hero: clamp(2.7rem, 7vw, 5.8rem);
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4.5rem;
+  --radius-sm: .75rem; --radius-md: 1.25rem; --radius-lg: 2rem; --radius-pill: 999px;
+  --shadow-card: 0 14px 36px rgb(24 51 47 / .10);
+  --shadow-lift: 0 20px 46px rgb(24 51 47 / .16);
+  --target: 3.5rem;
+  --motion-fast: 160ms; --motion-medium: 320ms;
+  --ease-playful: cubic-bezier(.2,.9,.25,1.25);
+}
+html[data-text="large"] { font-size: 112.5%; }

@@ -1,7 +1,7 @@
-# Development roadmap (proposed; no phase started)
+# Development roadmap (Phase 1 implemented; later phases proposed)
 Audience: children aged 6–10 (owner-approved), ability-based levels Discover (6–7), Build (8–9), Explore (10). Strategy: [TARGET_AUDIENCE_AND_UX_STRATEGY.md](TARGET_AUDIENCE_AND_UX_STRATEGY.md). Phase 1 detail: [PHASE_1_SPECIFICATION.md](PHASE_1_SPECIFICATION.md).
 
-## Phase 1 — Architecture & Design System
+## Phase 1 — Architecture & Design System (implemented, owner review pending)
 - Objectives: Stack confirmation, tokens, typography, mascot/icon direction, IA/world map, content model, privacy defaults, per the Phase 1 specification for ages 6–10.
 - Deliverables: Design system docs, tokens, route map, content schemas, prototype shell screens (no full app).
 - Dependencies: Owner approval to start Phase 1; answers on stack, photo feature, persistence, asset rights.

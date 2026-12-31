@@ -75,4 +75,4 @@ See [PHASE_1_SPECIFICATION.md](PHASE_1_SPECIFICATION.md) for information archite
 Stack approval; photo personalization (remove/local-only/defer); progress persistence (session-only vs non-personal local); asset/content/audio ownership or recreation; handwriting OCR scope; domain/hosting/legal review (GDPR/Datenschutz/Impressum/BFSG); repository name/visibility; mascot rights; Phase 1 start approval. Privacy and copyright risks remain open exactly as documented in the audits and risk register; the 6–10 decision does not resolve them.
 
 ## 8. Readiness
-Documentation now consistently targets ages 6–10 with three ability-based levels. Phase 1 is specified but **not started**; it requires explicit owner approval, ideally with answers on stack, photo feature, persistence, and asset rights.
+Documentation now consistently targets ages 6–10 with three ability-based levels. Phase 1 is specified but **implemented — see PHASE_1_IMPLEMENTATION_REPORT.md**; it requires explicit owner approval, ideally with answers on stack, photo feature, persistence, and asset rights.

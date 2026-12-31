@@ -1,0 +1,123 @@
+export type Locale = 'ar' | 'de';
+export type LevelId = 'discover' | 'build' | 'explore';
+
+export interface LocalizedText { ar: string; de: string }
+export interface Level {
+  id: LevelId;
+  age: LocalizedText;
+  name: LocalizedText;
+  promise: LocalizedText;
+  focus: LocalizedText[];
+}
+export interface World {
+  id: string;
+  glyph: string;
+  accent: 'teal' | 'coral' | 'marigold' | 'sky' | 'berry' | 'sage';
+  title: LocalizedText;
+  description: LocalizedText;
+  objective: LocalizedText;
+  levels: LevelId[];
+  phase: number;
+  activities: LocalizedText[];
+}
+
+export const levels: Level[] = [
+  {
+    id: 'discover',
+    age: { ar: '6–7 سنوات', de: '6–7 Jahre' },
+    name: { ar: 'اكتشف', de: 'Entdecken' },
+    promise: { ar: 'حروف كبيرة، صوت واضح، وخطوات صغيرة ممتعة.', de: 'Große Buchstaben, klare Laute und kleine, fröhliche Schritte.' },
+    focus: [
+      { ar: 'التعرّف إلى الحروف', de: 'Buchstaben erkennen' },
+      { ar: 'النطق والحركات', de: 'Laute und Harakat' },
+      { ar: 'التتبّع واللعب', de: 'Nachspuren und Spielen' },
+    ],
+  },
+  {
+    id: 'build',
+    age: { ar: '8–9 سنوات', de: '8–9 Jahre' },
+    name: { ar: 'ابنِ', de: 'Aufbauen' },
+    promise: { ar: 'نصل الحروف، نبني الكلمات، ونقرأ بثقة أكبر.', de: 'Buchstaben verbinden, Wörter bauen und sicherer lesen.' },
+    focus: [
+      { ar: 'تكوين الكلمات', de: 'Wörter bilden' },
+      { ar: 'القراءة والاستماع', de: 'Lesen und Hören' },
+      { ar: 'تحديات متدرجة', de: 'Wachsende Herausforderungen' },
+    ],
+  },
+  {
+    id: 'explore',
+    age: { ar: '10 سنوات', de: '10 Jahre' },
+    name: { ar: 'استكشف', de: 'Erforschen' },
+    promise: { ar: 'قصص أطول، فهم أعمق، واختيارات مستقلة.', de: 'Längere Geschichten, tieferes Verstehen und eigene Wege.' },
+    focus: [
+      { ar: 'فهم المقروء', de: 'Leseverstehen' },
+      { ar: 'قصص ومفردات', de: 'Geschichten und Wortschatz' },
+      { ar: 'تعلّم مستقل', de: 'Selbstständig lernen' },
+    ],
+  },
+];
+
+export const worlds: World[] = [
+  {
+    id: 'letters', glyph: 'ب', accent: 'teal', phase: 2, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'عالم الحروف', de: 'Buchstabenwelt' },
+    description: { ar: '28 حرفًا، أشكالها، وأصواتها.', de: '28 Buchstaben, ihre Formen und Laute.' },
+    objective: { ar: 'التعرّف إلى كل حرف وتمييز أشكاله الأربعة والحروف الستة غير المتصلة.', de: 'Jeden Buchstaben erkennen, seine vier Formen und die sechs nicht verbindenden Buchstaben unterscheiden.' },
+    activities: [{ ar: 'بطاقات الحروف', de: 'Buchstabenkarten' }, { ar: 'أشكال الحرف', de: 'Buchstabenformen' }, { ar: 'اسمع واختر', de: 'Hören und wählen' }],
+  },
+  {
+    id: 'sounds', glyph: 'َ', accent: 'marigold', phase: 2, levels: ['discover', 'build'],
+    title: { ar: 'الأصوات والحركات', de: 'Laute & Harakat' },
+    description: { ar: 'فتحة وضمة وكسرة تصنع موسيقى الكلمة.', de: 'Fatha, Damma und Kasra machen die Musik der Wörter.' },
+    objective: { ar: 'ربط علامات التشكيل بالصوت الصحيح داخل مقاطع وكلمات قصيرة.', de: 'Vokalzeichen mit dem richtigen Laut in Silben und kurzen Wörtern verbinden.' },
+    activities: [{ ar: 'مختبر الحركات', de: 'Harakat-Labor' }, { ar: 'مقاطع صوتية', de: 'Silbenklänge' }, { ar: 'استمع وكرر', de: 'Hören und nachsprechen' }],
+  },
+  {
+    id: 'words', glyph: 'ك', accent: 'coral', phase: 2, levels: ['build', 'explore'],
+    title: { ar: 'بناء الكلمات', de: 'Wörter bauen' },
+    description: { ar: 'نركّب الحروف ونقرأ كلمات حقيقية.', de: 'Buchstaben zusammensetzen und echte Wörter lesen.' },
+    objective: { ar: 'بناء كلمات من الحروف المتعلمة وفهم معناها بالعربية والألمانية.', de: 'Wörter aus gelernten Buchstaben bauen und ihre Bedeutung auf Arabisch und Deutsch verstehen.' },
+    activities: [{ ar: 'ركّب كلمة', de: 'Wort zusammensetzen' }, { ar: 'اقرأ واختر', de: 'Lesen und wählen' }, { ar: 'مفردات مصورة', de: 'Bildwortschatz' }],
+  },
+  {
+    id: 'writing', glyph: '✎', accent: 'sky', phase: 3, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'استوديو الكتابة', de: 'Schreibstudio' },
+    description: { ar: 'نتتبّع، نكتب، ونرى الحرف يولد.', de: 'Nachspuren, schreiben und sehen, wie ein Buchstabe entsteht.' },
+    objective: { ar: 'تعلّم اتجاه كتابة الحروف وترتيب خطواتها بأدوات لمس ولوحة مفاتيح بديلة.', de: 'Schreibrichtung und Strichfolge mit Touch und einer Tastatur-Alternative lernen.' },
+    activities: [{ ar: 'تتبّع الحرف', de: 'Buchstaben nachspuren' }, { ar: 'كتابة حرة', de: 'Frei schreiben' }, { ar: 'خطوة بخطوة', de: 'Schritt für Schritt' }],
+  },
+  {
+    id: 'games', glyph: '★', accent: 'berry', phase: 4, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'ساحة الألعاب', de: 'Spielarena' },
+    description: { ar: 'تحديات لطيفة بلا ضغط وقت أو ترتيب عام.', de: 'Freundliche Herausforderungen ohne Zeitdruck oder Rangliste.' },
+    objective: { ar: 'تثبيت الحروف والكلمات بتغذية راجعة فورية وتلميحات تساعد على المحاولة من جديد.', de: 'Buchstaben und Wörter mit sofortigem Feedback und hilfreichen Tipps festigen.' },
+    activities: [{ ar: 'صيد الحروف', de: 'Buchstabenjagd' }, { ar: 'بحث الكلمات', de: 'Wörtersuche' }, { ar: 'تخمين الكلمة', de: 'Wort erraten' }],
+  },
+  {
+    id: 'stories', glyph: 'ق', accent: 'sage', phase: 5, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'جزيرة القصص', de: 'Geschichteninsel' },
+    description: { ar: '28 قصة صوتية تنمو مع القارئ.', de: '28 Hörgeschichten, die mit den Lesenden wachsen.' },
+    objective: { ar: 'الاستماع والقراءة والفهم مع نص مرافق وأسئلة لطيفة بعد كل قصة.', de: 'Hören, lesen und verstehen – mit Text und freundlichen Fragen nach jeder Geschichte.' },
+    activities: [{ ar: 'استمع واقرأ', de: 'Hören und lesen' }, { ar: 'كلمات القصة', de: 'Wörter der Geschichte' }, { ar: 'ماذا فهمت؟', de: 'Was hast du verstanden?' }],
+  },
+  {
+    id: 'listening', glyph: '♪', accent: 'marigold', phase: 5, levels: ['build', 'explore'],
+    title: { ar: 'محطة الاستماع', de: 'Hörstation' },
+    description: { ar: 'عربية وألمانية، جملة بعد جملة.', de: 'Arabisch und Deutsch, Satz für Satz.' },
+    objective: { ar: 'فهم جمل قصيرة وربط الصوت بالمعنى والنص.', de: 'Kurze Sätze verstehen und Klang, Bedeutung und Text verbinden.' },
+    activities: [{ ar: 'اسمع واختر الصورة', de: 'Hören und Bild wählen' }, { ar: 'رتّب الجملة', de: 'Satz ordnen' }, { ar: 'إملاء لطيف', de: 'Freundliches Diktat' }],
+  },
+];
+
+export const progression: LocalizedText[] = [
+  { ar: 'الحروف', de: 'Buchstaben' }, { ar: 'النطق', de: 'Aussprache' },
+  { ar: 'الأشكال', de: 'Formen' }, { ar: 'الحركات', de: 'Harakat' },
+  { ar: 'المفردات', de: 'Wortschatz' }, { ar: 'الكلمات', de: 'Wörter' },
+  { ar: 'القراءة', de: 'Lesen' }, { ar: 'الكتابة', de: 'Schreiben' },
+  { ar: 'الاستماع', de: 'Hören' }, { ar: 'القصص', de: 'Geschichten' },
+  { ar: 'الفهم', de: 'Verstehen' },
+];
+
+export function getWorld(id: string | undefined): World | undefined {
+  return worlds.find((world) => world.id === id);
+}
