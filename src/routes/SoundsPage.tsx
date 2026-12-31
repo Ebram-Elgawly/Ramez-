@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { levels } from '../data/content';
@@ -11,6 +11,8 @@ export function SoundsPage() {
   const ar = locale === 'ar';
   const { progress, discover, record } = useProgress();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playToken = useRef(0);
+  useEffect(() => () => { playToken.current++; audioRef.current?.pause(); }, []);
   const [playing, setPlaying] = useState<number | null>(null);
   const [audioError, setAudioError] = useState(false);
   const [round, setRound] = useState(0);
@@ -27,15 +29,18 @@ export function SoundsPage() {
   const sameA = letters[(sameRound * 3 + 1) % 28]!;
   const sameB = sameRound % 2 === 0 ? sameA : letters[(sameRound * 3 + 8) % 28]!;
   const haraka = harakat[harakaIdx % harakat.length]!;
-  const challenge = challengeRounds[Math.min(challengeIdx, challengeRounds.length - 1)]!;
+  const challengeLength = level === 'discover' ? 3 : challengeRounds.length;
+  const challenge = challengeRounds[Math.min(challengeIdx, challengeLength - 1)]!;
   const count = optionCount(level);
   const soundsDiscovered = progress.discovered.filter((d) => d.startsWith('sound-')).length;
   const soundsCompleted = progress.completed.filter((c) => c.startsWith('sounds-')).length;
 
   async function play(letter: Letter) {
+    const token = ++playToken.current;
     setAudioError(false);
     try {
       const mod = await letter.exampleAudio();
+      if (token !== playToken.current) return; // superseded by a newer tap: no overlap
       audioRef.current?.pause();
       const audio = new Audio(mod.default);
       audioRef.current = audio;
@@ -59,10 +64,14 @@ export function SoundsPage() {
     <button type="button" className="button button--quiet" onClick={fn}>
       {ar ? 'التالي ←' : 'Weiter →'}</button>
   );
-  const harakaChoices = useMemo(() => harakat.map((h) => ({
-    id: h.id, ariaLabel: `${h.syllable} ${h.nameAr}`,
-    label: <span className="choice-letter" lang="ar" dir="rtl">{h.syllable}</span>,
-  })), []);
+  const harakaChoices = useMemo(() => {
+    const others = harakat.filter((h) => h.id !== haraka.id).slice(0, count - 1);
+    const ordered=[haraka,...others]; const rot=harakaIdx%ordered.length;
+    return [...ordered.slice(rot),...ordered.slice(0,rot)].map((h) => ({
+      id: h.id, ariaLabel: `${h.syllable} ${h.nameAr}`,
+      label: <span className="choice-letter" lang="ar" dir="rtl">{h.syllable}</span>,
+    }));
+  }, [haraka, count, harakaIdx]);
 
   return <article className="letters-page">
     <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
@@ -149,7 +158,7 @@ export function SoundsPage() {
         ? 'بطاقات الحركات بصرية الآن؛ لا توجد تسجيلات أصلية موثقة للحركات منفردة.'
         : 'Die Harakat-Karten sind zurzeit visuell; es gibt keine geprüften Originalaufnahmen einzelner Harakat.'}</p>
       <h3>{ar ? `اختر المقطع الذي عليه ${haraka.nameAr}` : `Wähle die Silbe mit ${haraka.nameDe}`}</h3>
-      <ChoiceActivity key={`haraka-${harakaIdx}`} locale={locale} answerId={haraka.id}
+      <ChoiceActivity key={`haraka-${harakaIdx}-${level}`} locale={locale} answerId={haraka.id}
         hint={ar ? haraka.explainAr : haraka.explainDe}
         onResult={(c) => record(`sounds-haraka-${haraka.id}`, c)} choices={harakaChoices} />
       {nextBtn(() => setHarakaIdx(harakaIdx + 1))}
@@ -157,10 +166,10 @@ export function SoundsPage() {
 
     <ActivityShell locale={locale}
       title={ar ? 'تحدي الاستماع' : 'Hör-Challenge'}
-      objective={ar ? 'هدف النشاط: خمس جولات' : 'Ziel: fünf Runden'}
+      objective={ar ? `هدف النشاط: ${challengeLength} جولات` : `Ziel: ${challengeLength} Runden`}
       instruction={challengeDone
-        ? (ar ? `انتهى التحدي! نتيجتك ${challengeScore} من ${challengeRounds.length} ⭐` : `Challenge geschafft! Dein Ergebnis: ${challengeScore} von ${challengeRounds.length} ⭐`)
-        : (ar ? `الجولة ${challengeIdx + 1} من ${challengeRounds.length}: اسمع الكلمة واختر حرفها الأول.` : `Runde ${challengeIdx + 1} von ${challengeRounds.length}: Höre das Wort und wähle seinen ersten Buchstaben.`)}>
+        ? (ar ? `انتهى التحدي! نتيجتك ${challengeScore} من ${challengeLength} ⭐` : `Challenge geschafft! Dein Ergebnis: ${challengeScore} von ${challengeLength} ⭐`)
+        : (ar ? `الجولة ${challengeIdx + 1} من ${challengeLength}: اسمع الكلمة واختر حرفها الأول.` : `Runde ${challengeIdx + 1} von ${challengeLength}: Höre das Wort und wähle seinen ersten Buchstaben.`)}>
       {!challengeDone && <>
         {playBtn(challenge)}
         <ChoiceActivity key={`challenge-${challengeIdx}-${level}`} locale={locale} answerId={String(challenge.id)}
@@ -169,7 +178,7 @@ export function SoundsPage() {
             record(`sounds-challenge-${challenge.id}`, c);
             if (c) {
               setChallengeScore(challengeScore + 1);
-              if (challengeIdx + 1 >= challengeRounds.length) setChallengeDone(true);
+              if (challengeIdx + 1 >= challengeLength) setChallengeDone(true);
               else setChallengeIdx(challengeIdx + 1);
             }
           }} choices={letterChoices(challenge)} />

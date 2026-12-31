@@ -1,0 +1,9 @@
+# FINAL_FIX_LIST — RAMEZ (central, fix at final phase)
+| ID | Severity | World/Component | Description | Reproduction | Suggested fix | Blocks? |
+|---|---|---|---|---|---|---|
+| F1 | P2 | Sounds/Audio assets | No verified isolated letter-sound or haraka recordings; example-word recordings used and labelled honestly; harakat cards visual only | Open /worlds/sounds, read honesty note; harakat cards have no play button | Record/verify isolated sounds + harakat with owner approval, then add labelled controls | No |
+| F2 | P2 | Assets/Bundle | Base64 audio/image bundles large (GitHub tooling text-only) | npm run build, inspect dist asset sizes | Move media to binary files/Git LFS + lazy URLs before production | No |
+| F3 | P3 | QA coverage | Safari, real iPhone/Android, VoiceOver/NVDA untested | N/A — coverage gap | Device/browser QA pass in final phase | No |
+| F4 | P2 | Worlds | Words/Writing/Games/Stories/Listening still honest foundation pages | Visit each /worlds/* route | Implement per roadmap, one world per phase | No |
+| F5 | P3 | Visual identity | Jamal Concept A refined but not owner-approved/integrated; logo not production vector | Review Jamal sheets + visual quality gate docs | Owner approval, then integrate approved assets only | No |
+| F6 | P3 | Animation | Real Jamal animation blocked by video-generation limit; CSS motion only, not claimed as animation | Animation production plan doc | Produce after limit renews + Jamal approval | No |

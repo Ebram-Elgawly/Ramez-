@@ -37,3 +37,24 @@ test('sounds: responsive 320 and axe clean', async ({ page }) => {
   expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await page.screenshot({ path: 'docs/screenshots/sounds-320.png' });
 });
+
+test('sounds 2.2: profiles differ, rapid replay safe, wrong answer retries', async ({ page }) => {
+  await page.goto('/worlds/sounds');
+  const first = page.locator('.activity').first();
+  // wrong answer -> retry feedback, then correct
+  await first.getByRole('button', { name: 'ط طاء' }).click();
+  await expect(first.getByText(/حاول مرة أخرى/)).toBeVisible();
+  await first.getByRole('button', { name: 'ب باء' }).click();
+  await expect(first.getByText(/رائع/)).toBeVisible();
+  // rapid replay clicks: no error alert, page alive
+  const play = first.getByRole('button', { name: /اسمع كلمة المثال/ });
+  await play.click(); await play.click(); await play.click();
+  await page.waitForTimeout(600);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  // Discover: 3 choices + 3-round challenge; Explore: 6 choices
+  await expect(first.locator('.choice-button')).toHaveCount(3);
+  await expect(page.getByText(/3 جولات/)).toBeVisible();
+  await page.locator('.level-switch button').nth(2).click();
+  await expect(first.locator('.choice-button')).toHaveCount(6);
+  await expect(page.getByText(/5 جولات/)).toBeVisible();
+});
