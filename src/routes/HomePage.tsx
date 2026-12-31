@@ -3,6 +3,8 @@ import { copy, useApp } from '../app/AppContext';
 import { Jamal, Mascot } from '../components/Mascot';
 import { levels, progression, worlds } from '../data/content';
 import { loadProgress } from '../learning/engine';
+import { heroImage } from '../assets/hero';
+import { worldsImage } from '../assets/worlds';
 
 export function HomePage() {
   const { locale, level, setLevel } = useApp();
@@ -39,8 +41,7 @@ export function HomePage() {
             <Link to="/worlds/letters">{ar ? 'أكمل من هنا' : 'Hier weiterlernen'}</Link>
           </div>
         </div>
-        <div className="hero__art">
-          <Jamal label={ar ? 'جمول الجمل، رفيقك في رحلة تعلّم العربية' : 'Jamal das Kamel, dein Begleiter auf der Arabisch-Reise'} />
+        <div className="hero__art"><img className="hero__illustration" src={heroImage} alt={ar ? "جمول ورامي في عالم الحروف" : "Jamal und Rami in der Buchstabenwelt"} />
           <div className="rami-badge">
             <Mascot label={ar ? 'رامي، مساعدك الصغير' : 'Rami, dein kleiner Helfer'} />
             <p>{ar ? 'ورامي يساعدك بالتلميحات!' : 'Und Rami hilft dir mit Tipps!'}</p>
@@ -76,7 +77,7 @@ export function HomePage() {
         <div className="world-grid">
           {worlds.map((world) => (
             <Link key={world.id} className={`world-card world-card--${world.accent}`} to={`/worlds/${world.id}`}>
-              <span className="world-card__glyph" aria-hidden="true">{world.glyph}</span>
+              <span className={`world-card__glyph world-card__art world-card__art--${world.id}`} style={{backgroundImage:`url(${worldsImage})`}} aria-hidden="true" />
               <span className="world-card__body">
                 <strong>{world.title[locale]}</strong>
                 <span className="world-card__dual" lang={ar ? 'de' : 'ar'} dir={ar ? 'ltr' : 'rtl'}>{world.title[ar ? 'de' : 'ar']}</span>

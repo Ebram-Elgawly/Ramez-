@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigationType } from 'react-router-dom';
 import { copy, useApp } from '../app/AppContext';
+import { logoImage } from '../assets/logo';
 
 export function AppShell() {
   const { locale, setLocale, reducedMotion, setReducedMotion, largeText, setLargeText } = useApp();
@@ -28,7 +29,7 @@ export function AppShell() {
       <a className="skip-link" href="#main-content">{t.skip}</a>
       <header className="site-header">
         <Link className="brand" to="/">
-          <span className="brand__mark" aria-hidden="true">ر</span>
+          <img className="brand__logo" src={logoImage} alt="" aria-hidden="true" />
           <span className="brand__words"><strong>RAMEZ</strong><small>{t.tagline}</small></span>
         </Link>
         <nav className="site-nav" aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Hauptnavigation'}>

@@ -219,3 +219,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .rami-badge p{margin:0;font-weight:900;font-size:.95rem;line-height:1.35}
 .world-card__dual{font-size:.85rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--color-coral-text)}
 @media(max-width:640px){.rami-badge{position:static;margin-top:.5rem}.hero--sky{border-radius:1.8rem}}
+
+.brand__logo{width:3rem;height:3rem;border-radius:1rem;object-fit:cover}
+.hero__illustration{width:100%;height:auto;border-radius:2rem;box-shadow:var(--shadow-lift);animation:hero-float 6s ease-in-out infinite}
+@keyframes hero-float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.hero__illustration{animation:none}}
+.world-card__art{background-image:url('/assets/illustrations/worlds/worlds-sheet.webp')!important;background-size:300% 300%;color:transparent}
+.world-card__art--letters{background-position:0 0}.world-card__art--sounds{background-position:50% 0}.world-card__art--words{background-position:100% 0}.world-card__art--writing{background-position:0 50%}.world-card__art--games{background-position:50% 50%}.world-card__art--stories{background-position:100% 50%}.world-card__art--listening{background-position:50% 100%}
