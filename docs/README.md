@@ -1,0 +1,5 @@
+# RAMEZ documentation
+- Audits: [Phase 0](audits/PHASE_0_AUDIT.md) · [Phase 0.5 verification](audits/PHASE_0_5_VERIFICATION_REPORT.md) · [Responsive QA](audits/RESPONSIVE_QA.md) · [Privacy & security](audits/PRIVACY_SECURITY_AUDIT.md) · [Asset license register](audits/ASSET_LICENSE_REGISTER.md) · [Lighthouse](audits/LIGHTHOUSE_RESULTS.md) · [Interaction matrix](audits/INTERACTION_TEST_MATRIX.md)
+- [Proposed architecture](architecture/PROPOSED_ARCHITECTURE.md)
+- Planning: [Phase 0.75 decisions](planning/PHASE_0_75_DECISIONS.md) · [Development roadmap](planning/DEVELOPMENT_ROADMAP.md) · [Risk register](planning/RISK_REGISTER.md)
+Evidence rule: verified findings, unverified findings, recommendations, and owner-approval decisions are kept distinct. Nothing here authorizes Phase 1.
