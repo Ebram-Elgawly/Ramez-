@@ -9,3 +9,7 @@ Evidence rule: verified findings, unverified findings, recommendations, and owne
 ## Phase 1.5 product identity (owner-approved)
 
 RAMEZ is an Arabic learning platform for children of Arab heritage aged 6–10 who grow up in Germany. It helps them build a meaningful connection with their family language through playful, structured Arabic learning, supported by German explanations and guidance. **German is the learning bridge. Arabic is the learning destination.** Modern Standard Arabic is the literacy foundation; family dialects are respected, never treated as incorrect. See [GERMANY_HERITAGE_LANGUAGE_STRATEGY.md](planning/GERMANY_HERITAGE_LANGUAGE_STRATEGY.md). Phase 1 is implemented and awaiting final owner acceptance; Phase 2 remains unauthorized. Unresolved privacy, copyright, persistence, photo, OCR, legal, and deployment decisions remain open.
+
+## Phase 2 blueprint (planning only)
+
+[PHASE_2_IMPLEMENTATION_BLUEPRINT.md](planning/PHASE_2_IMPLEMENTATION_BLUEPRINT.md) — legacy Higgsfield inventory, asset-rights report, migration mapping, gaps, architecture, roadmap, and owner decisions. Implementation requires explicit owner approval.
