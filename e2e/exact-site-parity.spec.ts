@@ -20,9 +20,23 @@ test('letters page: legacy headings, six non-connectors, animated video place', 
   for (const word of ['بَاب', 'مَدْرَسَة', 'بِذْرَة', 'كُرَة', 'مَزْرَعَة', 'حِوَار']) {
     await expect(page.getByText(word, { exact: true }).first()).toBeVisible();
   }
-  // Default selected letter is ب, one of the nine legacy-video letters.
+  // Default selected letter is ب, one of the nine owner-confirmed legacy videos.
   await expect(page.getByRole('heading', { name: /الدرس المتحرك/ })).toBeVisible();
-  await expect(page.getByText(/كان لهذا الحرف فيديو في الموقع القديم/)).toBeVisible();
+  await expect(page.getByText(/فيديو الحرف الأصلي من الموقع القديم/)).toBeVisible();
+  await page.getByRole('button', { name: /تشغيل فيديو حرف باء/ }).click();
+  const video = page.locator('video[data-letter="ب"]');
+  await expect(video).toBeVisible();
+  await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 30_000 }).toBeGreaterThan(0);
+  // Switching to ت swaps in its own legacy video, not ب's.
+  await page.getByRole('button', { name: 'ت تاء' }).click();
+  await page.getByRole('button', { name: /تشغيل فيديو حرف تاء/ }).click();
+  const taVideo = page.locator('video[data-letter="ت"]');
+  await expect(taVideo).toBeVisible();
+  await expect.poll(async () => taVideo.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  // ا had no legacy video: original animated lesson remains.
+  await page.getByRole('button', { name: 'ا ألف' }).click();
+  await expect(page.getByText(/لم يكن لهذا الحرف فيديو/)).toBeVisible();
   await page.getByRole('button', { name: /تشغيل الدرس/ }).click();
   await expect(page.getByRole('button', { name: /إيقاف مؤقت/ })).toBeVisible();
   const axe = await new AxeBuilder({ page }).analyze();
