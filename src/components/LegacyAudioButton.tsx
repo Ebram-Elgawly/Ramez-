@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Plays the imported legacy recording when the asset file exists under
-// public/assets/legacy/…; until the Git LFS bytes are vendored (see
-// docs/planning/LEGACY_PARITY_BATCH1.md) it falls back to clearly labelled
-// device speech so the activity stays usable in preview. The fallback is
-// never presented as the original recording.
+// Original legacy recordings, SHA-256-verified against the archive manifest
+// and transcoded to mono MP3 (stories 64 kbps, other speech 40 kbps) as
+// lazy-loaded data modules under src/data/legacyAudio/… — see
+// docs/planning/LEGACY_PARITY_BATCH2.md and the conversion manifest.
+// Device speech remains only as a clearly labelled fallback for the one
+// archive-missing file (Arabic self-intro name-prefix) or playback errors;
+// it is never presented as the original recording.
+const modules = import.meta.glob<{ default: string }>('../data/legacyAudio/**/*.ts');
+
 export function LegacyAudioButton({ audioPath, text, lang, label, fallbackLabel }: {
   audioPath: string;
   text: string;
@@ -31,20 +35,24 @@ export function LegacyAudioButton({ audioPath, text, lang, label, fallbackLabel 
     setUsedFallback(true);
   }
 
-  function play() {
+  async function play() {
     setFailed(false);
-    const audio = new Audio(audioPath);
-    audioRef.current = audio;
-    let settled = false;
-    audio.addEventListener('error', () => { if (!settled) { settled = true; speak(); } }, { once: true });
-    audio.play().then(() => { settled = true; setUsedFallback(false); }).catch(() => {
-      if (!settled) { settled = true; speak(); }
-    });
+    const key = `../data/legacyAudio/${audioPath.replace('/assets/legacy/audio/', '').replace(/\.mp3$/, '.ts')}`;
+    const load = modules[key];
+    if (!load) { speak(); return; }
+    try {
+      const mod = await load();
+      audioRef.current?.pause();
+      const audio = new Audio(mod.default);
+      audioRef.current = audio;
+      await audio.play();
+      setUsedFallback(false);
+    } catch { speak(); }
   }
 
   return (
     <span className="legacy-audio">
-      <button type="button" className="button button--secondary" onClick={play}>🔊 {label}</button>
+      <button type="button" className="button button--secondary" onClick={() => void play()}>🔊 {label}</button>
       {usedFallback && <small className="hint">{fallbackLabel}</small>}
       {failed && <small role="alert">{lang === 'ar' ? 'تعذر تشغيل الصوت الآن.' : 'Der Klang konnte nicht abgespielt werden.'}</small>}
     </span>

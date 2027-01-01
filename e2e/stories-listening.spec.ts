@@ -24,9 +24,9 @@ test('listening world: dictation, weekend builder, self-introduction', async ({ 
   await page.goto('/worlds/listening');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('محطة الاستماع');
   await expect(page.getByRole('heading', { name: /فَرِيقُ الْإِمْلَاءِ/ })).toBeVisible();
-  await page.getByLabel(/الطفل 1 يكتب هنا/).fill('أنا أحب القراءة');
+  await page.getByLabel(/الطفل 1 يكتب هنا/).fill('أنا أحب أمي');
   await page.getByRole('button', { name: /أظهر الجملة وتحقق/ }).click();
-  await expect(page.getByText(/أَنَا أُحِبُّ الْقِرَاءَةَ/)).toBeVisible();
+  await expect(page.getByText(/Ich liebe meine Mutter/)).toBeVisible();
   await expect(page.getByText(/رائع، أحسنت/)).toBeVisible();
   await page.getByRole('button', { name: 'أضف إلى قصتي' }).first().click();
   await expect(page.getByText(/1 جمل/)).toBeVisible();

@@ -87,3 +87,10 @@ audio, exact visual parity pass vs original screenshots.
 - Playwright: new `e2e/stories-listening.spec.ts` 3/3 pass (incl. axe serious/critical = 0);
   full suite re-run after updating the two acceptance tests that asserted the
   old placeholder pages.
+
+## Superseded by batch 2 (2027-01-01)
+
+The audio blocker and interim-bank notes above are historical. Batch 2
+imported and SHA-256-verified 311 original recordings, replaced the interim
+dictation/weekend/self-intro banks with extracted original data, and added the
+remaining activities. See `LEGACY_PARITY_BATCH2.md`.
