@@ -160,7 +160,7 @@ export function GamesPage() {
     <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
     <header className="letters-hero">
       <div><p className="eyebrow">{ar ? 'المرحلة 2.5 · ألعاب تفاعلية' : 'Phase 2.5 · Interaktive Spiele'}</p>
-        <h1>{ar ? 'عالم الألعاب' : 'Spielewelt'}</h1>
+        <h1>{ar ? 'مدينة الألعاب' : 'Spielestadt'}</h1>
         <p>{ar
           ? 'ست ألعاب عربية حقيقية: ابحث ورتّب وطابق واستمع وغامر وكوّن جملًا. بلا ضغط وقت وبلا ترتيب عام — المحاولة الجميلة تُحتسب دائمًا. الألمانية تساعدك، والعربية هي وجهتك.'
           : 'Sechs echte arabische Spiele: finden, ordnen, zuordnen, hören, Abenteuer und Sätze bauen. Ohne Zeitdruck und ohne Rangliste – jeder schöne Versuch zählt. Deutsch hilft dir, Arabisch ist dein Ziel.'}</p>
@@ -175,7 +175,7 @@ export function GamesPage() {
       </div>
     </header>
 
-    <p><Link className="button button--primary" to="/worlds/legacy-activities">{ar ? 'ألعاب حروفي: صيد الحيوانات وأبطال الحروف والمزيد · Spiele' : 'حروفي-Spiele: Tiere fangen, Helden und mehr'}</Link></p>
+    <p><Link className="button button--primary" to="/worlds/games-city">{ar ? '🎈 مدينة الألعاب: التمساح والبطة والثعلب وأبطال الحروف · Spielestadt' : '🎈 Spielestadt: Krokodil, Ente, Fuchs und Buchstaben-Helden · مدينة الألعاب'}</Link></p>
     <div className="level-switch" role="group" aria-label={ar ? 'اختر مستوى التعلم' : 'Lernweg wählen'}>
       {levels.map((l) => <button key={l.id} type="button" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>
         {l.name[locale]}<small>{l.age[locale]}</small></button>)}

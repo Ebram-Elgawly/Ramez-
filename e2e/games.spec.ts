@@ -70,7 +70,7 @@ test('games: menu, find, puzzle, memory, listen, adventure, sentence, progress, 
   await expect(page.locator('main h1')).toContainText('الألعاب');
   await expect(page.locator('.progress-card')).toContainText(/^[1-6] \/ 6/);
   await page.getByRole('button', { name: /Deutsch/ }).click();
-  await expect(page.locator('main h1')).toContainText('Spielewelt');
+  await expect(page.locator('main h1')).toContainText('Spielestadt');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByText('Finde den Buchstaben').first()).toBeVisible();
 });

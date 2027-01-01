@@ -34,6 +34,7 @@ export function AppShell() {
         <nav className="site-nav" aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Hauptnavigation'}>
           <NavLink to="/" end>{t.home}</NavLink>
           <NavLink to="/#worlds">{t.worlds}</NavLink>
+          <NavLink to="/worlds/games-city">{locale === 'ar' ? 'مدينة الألعاب' : 'Spielestadt'}</NavLink>
           <NavLink to="/adults">{t.adults}</NavLink>
         </nav>
         <div className="header-actions">
