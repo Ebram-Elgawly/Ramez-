@@ -52,12 +52,6 @@ function pitchTexture() {
       c.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 5);
     }
     c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 7;
-    c.strokeRect(46, 46, 932, 932);
-    c.beginPath(); c.moveTo(46, 512); c.lineTo(978, 512); c.stroke();
-    c.beginPath(); c.arc(512, 512, 118, 0, Math.PI * 2); c.stroke();
-    c.strokeRect(262, 46, 500, 190);
-    c.strokeRect(382, 46, 260, 84);
-    c.beginPath(); c.arc(512, 236, 78, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
   });
 }
 
@@ -109,36 +103,38 @@ function jerseyTexture(word: string, firstForm: string, number: number) {
       }
       c.closePath(); c.fill();
     });
-    // The first letter is drawn in its initial form, glowing yellow; the
-    // rest of the name follows it in white. Together they read as one word
-    // in correct RTL order, with the connector touching the next letter.
+    // Draw the name as ONE naturally joined Arabic word. The first
+    // letter is coloured by clipping to its shaped segment (the width
+    // the whole word gains over the rest) and redrawing the same whole
+    // word in glowing yellow inside that clip, so the connector stroke
+    // stays joined to the rest of the name instead of a separated form.
     const rest = word.slice(1);
     let fontSize = 168;
     const setFont = () => { c.font = `900 ${fontSize}px "Segoe UI", Tahoma, sans-serif`; };
     setFont();
-    const overlap = () => fontSize * 0.06;
-    while (c.measureText(firstForm).width + c.measureText(rest).width - overlap() > 440 && fontSize > 76) {
+    while (c.measureText(word).width > 440 && fontSize > 76) {
       fontSize -= 6; setFont();
     }
-    const firstWidth = c.measureText(firstForm).width;
-    const restWidth = c.measureText(rest).width;
-    const totalWidth = firstWidth + restWidth - overlap();
+    const totalWidth = c.measureText(word).width;
+    const firstAdvance = Math.max(c.measureText(firstForm).width * 1.04, totalWidth - c.measureText(rest).width, fontSize * 0.3);
     const rightX = 256 + totalWidth / 2;
     const wordY = 246;
-    c.textBaseline = 'middle'; c.lineJoin = 'round';
-    // Rest of the name (white), immediately left of the first letter.
-    c.textAlign = 'right';
+    c.textBaseline = 'middle'; c.lineJoin = 'round'; c.textAlign = 'center';
     c.strokeStyle = 'rgba(23,58,77,0.92)'; c.lineWidth = 13;
-    c.strokeText(rest, rightX - firstWidth + overlap(), wordY);
+    c.strokeText(word, 256, wordY);
     c.fillStyle = '#ffffff';
-    c.fillText(rest, rightX - firstWidth + overlap(), wordY);
-    // Glowing first letter.
-    c.shadowColor = '#ffdf00'; c.shadowBlur = 30;
-    c.strokeStyle = '#b91c1c'; c.lineWidth = 11;
-    c.strokeText(firstForm, rightX, wordY - fontSize * 0.08);
+    c.fillText(word, 256, wordY);
+    c.save();
+    c.beginPath();
+    c.rect(rightX - firstAdvance - fontSize * 0.015, wordY - fontSize * 0.72, firstAdvance + fontSize * 0.03, fontSize * 1.44);
+    c.clip();
+    c.shadowColor = '#ffdf00'; c.shadowBlur = 26;
+    c.strokeStyle = '#b91c1c'; c.lineWidth = 10;
+    c.strokeText(word, 256, wordY);
     c.fillStyle = '#ffe600';
-    c.fillText(firstForm, rightX, wordY - fontSize * 0.08);
-    c.fillText(firstForm, rightX, wordY - fontSize * 0.08);
+    c.fillText(word, 256, wordY);
+    c.fillText(word, 256, wordY);
+    c.restore();
     c.shadowBlur = 0;
     c.textAlign = 'center';
     c.font = '900 104px "Segoe UI", Tahoma, sans-serif';
@@ -372,6 +368,83 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
     const spot = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), mat(0xffffff));
     spot.rotation.x = -Math.PI / 2; spot.position.set(BALL_START.x, 0.012, BALL_START.z);
     scene.add(spot);
+
+    // Real-stadium goal area: goal line, six-yard box, penalty box,
+    // penalty spot and arc in front of the three goals, plus ad boards
+    // and a fence behind the goals.
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const pitchLine = (x: number, z: number, w: number, d: number) => {
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineMat);
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(x, 0.016, z);
+      scene.add(line);
+    };
+    pitchLine(0, GOAL_Z, 19, 0.14); // goal line
+    // penalty box (front edge z=-0.4) and six-yard box (front z=-3.6)
+    [-8, 8].forEach((x) => pitchLine(x, (GOAL_Z - 0.4) / 2, 0.14, Math.abs(-0.4 - GOAL_Z)));
+    pitchLine(0, -0.4, 16.14, 0.14);
+    [-6.4, 6.4].forEach((x) => pitchLine(x, (GOAL_Z - 3.6) / 2, 0.14, Math.abs(-3.6 - GOAL_Z)));
+    pitchLine(0, -3.6, 12.94, 0.14);
+    const penaltySpot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), lineMat);
+    penaltySpot.rotation.x = -Math.PI / 2;
+    penaltySpot.position.set(0, 0.018, -2.1);
+    scene.add(penaltySpot);
+    const arc = new THREE.Mesh(
+      new THREE.RingGeometry(2.05, 2.19, 48, 1, Math.PI * 0.31, Math.PI * 0.38),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
+    );
+    arc.rotation.set(-Math.PI / 2, 0, Math.PI);
+    arc.position.set(0, 0.017, -2.1);
+    scene.add(arc);
+    // corner arcs
+    [-9.5, 9.5].forEach((x) => {
+      const corner = new THREE.Mesh(
+        new THREE.RingGeometry(0.85, 0.97, 24, 1, 0, Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
+      );
+      corner.rotation.x = -Math.PI / 2;
+      corner.position.set(x, 0.017, GOAL_Z);
+      scene.add(corner);
+    });
+    // advertising boards behind the goals
+    const boardTexts: [string, string, string][] = [
+      ['حُرُوفِي', '#0e7c86', '#ffffff'],
+      ['أَبْطَال الْحُرُوف ⚽', '#f5821f', '#ffffff'],
+      ['RAMEZ', '#173a4d', '#ffe600'],
+      ['هَيَّا نَلْعَب!', '#2e8b3a', '#ffffff'],
+      ['SPIELEN!', '#b91c1c', '#ffffff'],
+    ];
+    boardTexts.forEach(([text, bg, fg], i) => {
+      const tex = canvasTexture(512, 128, (c) => {
+        c.fillStyle = bg; c.fillRect(0, 0, 512, 128);
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 6; c.strokeRect(8, 8, 496, 112);
+        c.fillStyle = fg;
+        c.font = '900 58px "Segoe UI", Tahoma, sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(text, 256, 68);
+      });
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(3.9, 0.95, 0.12),
+        [mat(0x334155), mat(0x334155), mat(0x334155), mat(0x334155),
+         new THREE.MeshBasicMaterial({ map: tex }), mat(0x334155)],
+      );
+      board.position.set(-8 + i * 4, 0.48, -8.7);
+      board.castShadow = true;
+      scene.add(board);
+    });
+    // fence behind the boards
+    const fenceMat = mat(0x94a3b8, 0.4);
+    for (let i = 0; i <= 10; i++) {
+      const postMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.6, 8), fenceMat);
+      postMesh.position.set(-10 + i * 2, 1.3, -9.5);
+      scene.add(postMesh);
+    }
+    [2.55, 1.7].forEach((y) => {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 20, 8), fenceMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(0, y, -9.5);
+      scene.add(rail);
+    });
 
     const net = netTexture();
     net.repeat.set(7, 5);
