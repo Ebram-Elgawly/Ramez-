@@ -287,3 +287,89 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .legacy-letter-toggle .choice-letter{font-size:2rem}
 .legacy-canvas{margin-block:1rem}
 @media(max-width:640px){.legacy-grid{gap:.3rem}.legacy-cell{min-height:3rem;font-size:1.35rem}.legacy-grid--birds{grid-template-columns:repeat(3,1fr)}}
+
+/* Animated games — catch scene, heroes ball, name wheel */
+.catch-toolbar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-block:.8rem}
+.catch-score{font-size:1.15rem;letter-spacing:.08em;margin:0}
+.catch-tools{display:flex;flex-wrap:wrap;gap:.5rem}
+.catch-scene{position:relative;overflow:hidden;border-radius:var(--radius-lg);border:3px solid #7dd3fc;
+  background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 45%,#bae6fd 72%,#dcfce7 100%);
+  aspect-ratio:16/10;min-height:340px;max-height:560px;isolation:isolate}
+@media(max-width:640px){.catch-scene{aspect-ratio:4/5;min-height:420px}}
+.catch-sun{position:absolute;top:5%;right:6%;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle,#fef08a 0 55%,#fde047 70%,rgba(253,224,71,0) 100%);
+  box-shadow:0 0 44px 14px rgba(253,224,71,.75);animation:catch-sun-pulse 3.2s ease-in-out infinite}
+@keyframes catch-sun-pulse{50%{transform:scale(1.08)}}
+.catch-cloud{position:absolute;width:120px;height:36px;border-radius:999px;background:#fff;opacity:.95;
+  box-shadow:34px -14px 0 -6px #fff,64px 0 0 -10px #fff;animation:catch-drift linear infinite}
+.catch-cloud--1{top:12%;animation-duration:46s}
+.catch-cloud--2{top:26%;transform:scale(.7);animation-duration:64s;animation-delay:-30s}
+.catch-cloud--3{top:6%;transform:scale(.55);animation-duration:80s;animation-delay:-55s}
+@keyframes catch-drift{from{left:-22%}to{left:112%}}
+.catch-hills{position:absolute;left:0;right:0;bottom:16%;width:100%;height:34%}
+.catch-ground{position:absolute;left:0;right:0;bottom:0;height:19%;
+  background:linear-gradient(180deg,#bbf7d0,#4ade80)}
+.catch-bubble{position:absolute;top:4%;left:50%;transform:translateX(-50%);z-index:6;max-width:min(88%,34rem);
+  background:rgba(255,255,255,.95);color:#174f70;font-weight:900;text-align:center;
+  padding:.55rem 1.1rem;border-radius:999px;box-shadow:0 6px 18px rgba(23,79,112,.25);
+  font-family:var(--font-arabic);font-size:clamp(.95rem,2.6vw,1.2rem);line-height:1.7}
+.catch-hunter{position:absolute;left:1%;bottom:5%;width:clamp(120px,24%,210px);z-index:5;
+  animation:catch-hunter-bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes catch-hunter-bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.catch-hunter-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 8px rgba(21,101,52,.35))}
+.catch-bird{position:absolute;left:-18%;z-index:4;padding:0;border:0;background:transparent;cursor:pointer;
+  animation-name:catch-fly;animation-timing-function:linear;animation-iteration-count:infinite;
+  border-radius:50%;-webkit-tap-highlight-color:transparent}
+.catch-bird:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}
+.catch-bird-svg{width:100%;height:auto;display:block;animation:catch-bob 1.1s ease-in-out infinite;
+  filter:drop-shadow(0 6px 6px rgba(23,79,112,.3))}
+@keyframes catch-fly{from{left:-18%}to{left:106%}}
+@keyframes catch-bob{50%{transform:translateY(-12px) rotate(2deg)}}
+.catch-wing{transform-box:fill-box}
+.catch-wing--l{transform-origin:100% 90%;animation:catch-flap-l .38s ease-in-out infinite alternate}
+.catch-wing--r{transform-origin:0% 90%;animation:catch-flap-r .38s ease-in-out infinite alternate}
+@keyframes catch-flap-l{from{transform:rotate(16deg)}to{transform:rotate(-24deg)}}
+@keyframes catch-flap-r{from{transform:rotate(-16deg)}to{transform:rotate(24deg)}}
+.catch-bird.is-shaking .catch-bird-svg{animation:catch-shake .5s ease-in-out}
+@keyframes catch-shake{20%{transform:translateX(-7px) rotate(-6deg)}45%{transform:translateX(7px) rotate(6deg)}70%{transform:translateX(-5px)}}
+.catch-arrow-layer{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.catch-arrow{stroke:#dc2626;stroke-width:.7;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;
+  animation:catch-arrow-shoot .38s ease-out forwards}
+@keyframes catch-arrow-shoot{to{stroke-dashoffset:0}}
+.catch-burst{position:absolute;z-index:8;transform:translate(-50%,-50%);font-size:2rem;pointer-events:none;
+  animation:catch-burst-pop 1.05s ease-out forwards}
+@keyframes catch-burst-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  35%{opacity:1;transform:translate(-50%,-90%) scale(1.35)}
+  100%{opacity:0;transform:translate(-50%,-170%) scale(1.1)}}
+.catch-celebration{position:absolute;inset:auto 50% 12% auto;transform:translateX(50%);z-index:9;text-align:center;
+  background:rgba(255,255,255,.96);border-radius:var(--radius-lg);padding:1.1rem 1.6rem;
+  box-shadow:0 14px 34px rgba(23,79,112,.35);animation:catch-burst-pop 0s}
+.catch-celebration p{margin:.3rem 0;font-size:1.25rem}
+.catch-scene.is-paused .catch-bird,.catch-scene.is-paused .catch-bird-svg,.catch-scene.is-paused .catch-cloud,
+.catch-scene.is-paused .catch-hunter,.catch-scene.is-paused .catch-wing,
+.catch-scene:focus-within .catch-bird{animation-play-state:paused}
+.catch-scene.is-calm .catch-bird{animation:none}
+.catch-scene.is-calm .catch-bird-svg,.catch-scene.is-calm .catch-cloud,
+.catch-scene.is-calm .catch-hunter,.catch-scene.is-calm .catch-wing,
+.catch-scene.is-calm .catch-sun{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .catch-bird,.catch-bird-svg,.catch-cloud,.catch-hunter,.catch-wing,.catch-sun{animation:none!important}
+}
+/* Heroes ball */
+.heroes-arena{position:relative}
+.heroes-ball{position:absolute;z-index:5;font-size:2.6rem;line-height:1;pointer-events:none;
+  transform:translate(-50%,-50%);transition:left .65s cubic-bezier(.3,1.4,.5,1),top .65s cubic-bezier(.3,1.4,.5,1)}
+.heroes-goal-hit{animation:catch-shake .55s ease-in-out;border-color:#22c55e!important;background:#dcfce7!important}
+/* Name wheel */
+.wheel-wrap{display:grid;justify-items:center;gap:.6rem;margin-block:1rem}
+.wheel-pointer{font-size:1.8rem;line-height:1;color:#dc2626;z-index:2;margin-bottom:-1.1rem}
+.wheel-disc{position:relative;width:min(320px,82vw);aspect-ratio:1;border-radius:50%;
+  border:8px solid #174f70;box-shadow:0 14px 30px rgba(23,79,112,.3);
+  transition:transform 4.2s cubic-bezier(.12,.8,.08,1)}
+.wheel-disc span{position:absolute;left:50%;top:50%;transform-origin:0 0;font-weight:900;
+  font-family:var(--font-arabic);color:#174f70;text-shadow:0 1px 0 #fff;white-space:nowrap}
+.wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;
+  border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.7rem;border:4px solid #174f70}
+@media(prefers-reduced-motion:reduce){.wheel-disc{transition:none}.heroes-ball{transition:none}}
+.legacy-cell{touch-action:none;user-select:none;-webkit-user-select:none}
+.legacy-cell[aria-pressed="true"]{background:#fde68a;border-color:#f59e0b;transform:scale(1.06)}
