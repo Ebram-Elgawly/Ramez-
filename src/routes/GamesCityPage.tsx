@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { gameFolders, type GameFolder } from '../data/gameFolders';
 import { animalGames } from '../data/legacyActivities';
+import { HunterPortraitSvg } from '../components/HunterCharacters';
 
 // Exact-parity games city: mirrors the old «حروفي» games section order and
 // look — cream page, dark-green heading, wide teal/green adventure cards
@@ -15,7 +16,9 @@ function WideCard({ card, ar, hero = false }: { card: GameFolder; ar: boolean; h
       to={`/worlds/games-city/${card.slug}`}
 >
       <span className="legacy-wide-card__tiles" aria-hidden="true">
-        <span>{card.emoji}</span>
+        {card.slug === 'crocodile' || card.slug === 'duck' || card.slug === 'fox'
+          ? <span className="legacy-wide-card__hunter"><HunterPortraitSvg letter={card.slug === 'crocodile' ? 'ت' : card.slug === 'duck' ? 'ب' : 'ث'} /></span>
+          : <span>{card.emoji}</span>}
         <span>{card.slug === 'crocodile' ? '٢٨' : card.slug === 'heroes' ? '⚽' : '⭐'}</span>
         <span>{card.slug === 'duck' ? 'ب' : card.slug === 'fox' ? 'ث' : '🎈'}</span>
       </span>
@@ -60,10 +63,11 @@ export function GamesCityPage() {
         {animalGames.map((game) => (
           <Link key={game.letter} className="legacy-garden-card"
             to={`/worlds/games-city/animal-garden?letter=${encodeURIComponent(game.letter)}`}
-            aria-label={`${game.letter} ${game.animalAr} — ${ar ? 'العب' : 'Spielen'}: ${game.animalAr} ${ar ? 'وحرف' : 'und'} ${game.letterNameAr}`}>
+>
             <strong lang="ar" dir="rtl">{game.letter}</strong>
-            <span aria-hidden="true">{game.emoji}</span>
+            <span className="legacy-garden-animal" aria-hidden="true"><HunterPortraitSvg letter={game.letter} /></span>
             <small lang="ar" dir="rtl">{game.animalAr}</small>
+            <span className="sr-only">{ar ? ` — العب: ${game.animalAr} وحرف ${game.letterNameAr}` : ` — Spielen: ${game.animalDe}`}</span>
           </Link>
         ))}
       </div>
