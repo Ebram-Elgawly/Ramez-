@@ -151,8 +151,8 @@ const schoolNames: [string, string, string][] = [
   ['history', 'التَّارِيخَ', 'Geschichte'], ['homework', 'أَدَاءَ الْوَاجِبِ', 'Hausaufgaben'],
   ['library', 'الْمَكْتَبَةَ', 'die Bibliothek'], ['math', 'الرِّيَاضِيَّاتِ', 'Mathe'],
   ['musicclass', 'دَرْسَ الْمُوسِيقَى', 'Musikunterricht'], ['projects', 'الْمَشَارِيعَ', 'Projekte'],
-  ['reading', 'الْقِرَاءَةَ', 'Lesen'], ['science', 'الْعُلُومَ', 'Sachunterricht'],
-  ['sport', 'الرِّيَاضَةَ', 'Sport'], ['writing', 'الْكِتَابَةَ', 'Schreiben'],
+  ['school', 'الْمَدْرَسَةَ', 'die Schule'], ['science', 'الْعُلُومَ', 'Sachunterricht'],
+  ['sports', 'الرِّيَاضَةَ', 'Sport'], ['teacher', 'الْمُعَلِّمَ', 'den Lehrer'],
 ];
 export const schoolOptions: IntroOption[] = schoolNames.map(([slug, ar, de], i) => ({
   id: `school-${slug}`,
