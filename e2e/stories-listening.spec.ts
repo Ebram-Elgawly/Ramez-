@@ -5,7 +5,7 @@ test('stories world: 28 stories, reader, count-the-letter', async ({ page }) => 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/worlds/stories');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('جزيرة القصص');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('كل حرف له حكايته! 📖');
   await expect(page.locator('.letter-card')).toHaveCount(28);
   await expect(page.getByText(/قِصَّةُ حَرْفِ الأَلِفِ/)).toBeVisible();
   await page.locator('.letter-card').nth(1).click();

@@ -15,7 +15,7 @@ async function draw(page: import('@playwright/test').Page, nth: number) {
 
 test('writing: direction, trace, undo/clear, forms, form quiz, copy word, progress, German', async ({ page }) => {
   await page.goto('/worlds/writing');
-  await expect(page.locator('main h1')).toContainText('الكتابة');
+  await expect(page.locator('main h1')).toContainText('اكتب الحرف');
   await expect(page.getByText(/من اليمين إلى اليسار/).first()).toBeVisible();
   await expect(page.getByText(/لا توجد قراءة آلية/)).toBeVisible();
   await expect(page.locator('.letter-card')).toHaveCount(28);
@@ -45,18 +45,18 @@ test('writing: direction, trace, undo/clear, forms, form quiz, copy word, progre
   await expect(copy.getByText(/كتبتها بنفسك/)).toBeVisible();
   // progress persists after reload
   await page.reload();
-  await expect(page.locator('main h1')).toContainText('الكتابة');
+  await expect(page.locator('main h1')).toContainText('اكتب الحرف');
   await expect(page.locator('.progress-card')).toContainText('1 / 28');
   // German LTR
   await page.getByRole('button', { name: /Deutsch/ }).click();
-  await expect(page.locator('main h1')).toContainText('Schreibwelt');
+  await expect(page.locator('main h1')).toContainText('Schreibwerkstatt');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
 
 test('writing: 320px no overflow, axe clean', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/worlds/writing');
-  await expect(page.locator('main h1')).toContainText('الكتابة');
+  await expect(page.locator('main h1')).toContainText('اكتب الحرف');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   const results = await new AxeBuilder({ page }).analyze();

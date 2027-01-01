@@ -20,17 +20,22 @@ export function HomePage() {
           <span className="rainbow" />
         </div>
         <div className="hero__copy">
-          <p className="eyebrow">{ar ? 'حُرُوفِي · DEIN LERNABENTEUER' : 'حُرُوفِي · مغامرة التعلّم'}</p>
+          <p className="eyebrow">{ar ? '🐪 رفيقك في رحلة تعلّم العربية · DEIN LERNABENTEUER' : '🐪 رفيقك في رحلة تعلّم العربية · Dein Lernabenteuer'}</p>
           <h1 id="hero-title">{ar ? <>مَرْحَبًا بِكَ يَا <span>بَطَلَ</span> الْعَرَبِيَّةِ!</> : <>Willkommen, <span>Champion</span> der arabischen Sprache!</>}</h1>
-          <p className="hero__lead">{ar ? 'أنا جمول، رفيقك في رحلة تعلّم العربية. الألمانية جسرنا، والعربية وجهتنا — حرفًا حرفًا وقصةً قصة.' : 'Ich bin Jamal, dein Begleiter auf der Arabisch-Reise. Deutsch ist unsere Brücke, Arabisch unser Ziel – Buchstabe für Buchstabe.'}</p>
+          <p className="hero__lead">{ar ? 'أنا جَمُول، صديقك في حروفي. هيا نكتشف الحروف ونلعب ونتعلّم معًا!' : 'Ich bin Jamal, dein Begleiter auf der Arabisch-Reise. Deutsch ist unsere Brücke, Arabisch unser Ziel – Buchstabe für Buchstabe.'}</p>
           <div className="hero__actions">
-            <Link className="button button--primary button--adventure" to="/worlds/games-city/crocodile">{ar ? '🐊 الْعَبْ مَعَ التِّمْسَاحِ' : '🐊 Mit dem Krokodil spielen'}</Link>
+            <Link className="button button--primary button--adventure" to="/worlds/games-city/crocodile">{ar ? 'ابدأ المغامرة ←' : 'Abenteuer starten →'}</Link>
             <Link className="button button--secondary" to="/worlds/letters">{ar ? 'قابل الحروف' : 'Buchstaben treffen'}</Link>
           </div>
           <ul className="trust-list" aria-label={ar ? 'مبادئ المنتج' : 'Produktprinzipien'}>
             <li>٢٨ {ar ? 'حرفًا' : 'Buchstaben'}</li>
             <li>7 {ar ? 'عوالم لاكتشافها' : 'Welten zu entdecken'}</li>
             <li>{ar ? 'بلا حساب طفل' : 'Kein Kinderkonto'}</li>
+          </ul>
+          <ul className="home-trust" aria-label={ar ? 'وعد حروفي' : 'Unser Versprechen'}>
+            <li><strong>⭐ {ar ? 'رحلتك مفتوحة' : 'Deine Reise ist offen'}</strong><span>{ar ? 'تعلّم على راحتك' : 'Lerne in deinem Tempo'}</span></li>
+            <li><strong>🧭 {ar ? '١٠ أقسام' : '10 Bereiche'}</strong><span>{ar ? 'اختر أين نذهب' : 'Wähle, wohin wir gehen'}</span></li>
+            <li><strong>🎈 {ar ? 'كل الأنشطة متاحة' : 'Alle Aktivitäten offen'}</strong><span>{ar ? 'استكشف بحرية' : 'Entdecke frei'}</span></li>
           </ul>
           <div className="progress-strip" aria-label={ar ? 'تقدمك' : 'Dein Fortschritt'}>
             <span className="progress-strip__stars" aria-hidden="true">★</span>
@@ -86,8 +91,8 @@ export function HomePage() {
       <section className="section" id="worlds" tabIndex={-1} aria-labelledby="worlds-title">
         <div className="section-heading">
           <p className="eyebrow">{ar ? 'أَقْسَامُ حُرُوفِي · UNSERE LERNBEREICHE' : 'أَقْسَامُ حُرُوفِي · Unsere Lernbereiche'}</p>
-          <h2 id="worlds-title">{ar ? 'إلى أين نسافر اليوم؟' : 'Wohin reisen wir heute?'}</h2>
-          <p>{ar ? 'سبعة عوالم، كل عالم له هدف واضح ونشاط حقيقي يُبنى في مرحلته المعلنة.' : 'Sieben Welten – jede mit klarem Ziel und echter Aktivität in ihrer angegebenen Phase.'}</p>
+          <h2 id="worlds-title">{ar ? 'أقسام التعلّم' : 'Lernbereiche'}</h2>
+          <p>{ar ? 'اختر القسم الذي تريد أن تبدأ منه. 🌟 هذه هي أقسام حروفي الرئيسية.' : 'Wähle den Bereich, mit dem du beginnen möchtest. 🌟 Das sind unsere Hauptbereiche.'}</p>
         </div>
         <div className="world-grid">
           {worlds.map((world, wi) => (

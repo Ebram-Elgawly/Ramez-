@@ -29,7 +29,7 @@ test('acceptance: simulated lazy chunk failure shows error boundary, not blank',
 
 test('acceptance: stories and listening are real activity worlds with working back link', async ({ page }) => {
   await page.goto('/worlds/stories');
-  await expect(page.locator('main h1')).toHaveText('جزيرة القصص');
+  await expect(page.locator('main h1')).toHaveText('كل حرف له حكايته! 📖');
   await expect(page.locator('.letter-card')).toHaveCount(28);
   await page.goto('/worlds/listening');
   await expect(page.locator('main h1')).toHaveText('محطة الاستماع');
@@ -59,7 +59,7 @@ test('acceptance: German LTR on home and stories world, progress language-safe',
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await page.goto('/worlds/stories');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Geschichteninsel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jeder Buchstabe hat seine Geschichte! 📖');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await page.screenshot({ path: 'docs/screenshots/acceptance-german-world.png' });

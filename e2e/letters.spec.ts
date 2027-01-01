@@ -4,7 +4,7 @@ test('letters world: 28 letters, audio, activity feedback, progress', async ({ p
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/worlds/letters');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('عالم الحروف');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('كل حرف هو مغامرة!');
   await expect(page.locator('.letter-card')).toHaveCount(28);
   await page.locator('.letter-card').filter({ hasText: 'تاء' }).first().click();
   await expect(page.getByText('تفاح', { exact: true })).toBeVisible();
@@ -21,7 +21,7 @@ test('letters world: 28 letters, audio, activity feedback, progress', async ({ p
 test('letters mobile and desktop screenshots, no overflow', async ({ page }) => {
   for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(vp); await page.goto('/worlds/letters');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('عالم الحروف');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('كل حرف هو مغامرة!');
     await expect(page.locator('.letter-card')).toHaveCount(28);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
