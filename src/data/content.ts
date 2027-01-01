@@ -87,11 +87,11 @@ export const worlds: World[] = [
     activities: [{ ar: 'تتبّع الحرف واكتبه', de: 'Buchstaben nachspuren' }, { ar: 'أشكال الحرف', de: 'Buchstabenformen' }, { ar: 'انسخ الكلمة', de: 'Wort abschreiben' }],
   },
   {
-    id: 'games', glyph: '★', accent: 'berry', phase: 4, levels: ['discover', 'build', 'explore'],
-    title: { ar: 'ساحة الألعاب', de: 'Spielarena' },
-    description: { ar: 'تحديات لطيفة بلا ضغط وقت أو ترتيب عام.', de: 'Freundliche Herausforderungen ohne Zeitdruck oder Rangliste.' },
+    id: 'games', glyph: '★', accent: 'berry', phase: 2, levels: ['discover', 'build', 'explore'],
+    title: { ar: 'عالم الألعاب', de: 'Spielewelt' },
+    description: { ar: 'ست ألعاب عربية بلا ضغط وقت أو ترتيب عام.', de: 'Sechs arabische Spiele ohne Zeitdruck oder Rangliste.' },
     objective: { ar: 'تثبيت الحروف والكلمات بتغذية راجعة فورية وتلميحات تساعد على المحاولة من جديد.', de: 'Buchstaben und Wörter mit sofortigem Feedback und hilfreichen Tipps festigen.' },
-    activities: [{ ar: 'صيد الحروف', de: 'Buchstabenjagd' }, { ar: 'بحث الكلمات', de: 'Wörtersuche' }, { ar: 'تخمين الكلمة', de: 'Wort erraten' }],
+    activities: [{ ar: 'ابحث عن الحرف', de: 'Finde den Buchstaben' }, { ar: 'لعبة الذاكرة', de: 'Memory' }, { ar: 'مغامرة الحروف', de: 'Buchstaben-Abenteuer' }, { ar: 'كوّن الجملة', de: 'Satz bauen' }],
   },
   {
     id: 'stories', glyph: 'ق', accent: 'sage', phase: 5, levels: ['discover', 'build', 'explore'],

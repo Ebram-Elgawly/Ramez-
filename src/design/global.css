@@ -237,3 +237,23 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .writing-guide{font-family:var(--font-arabic);font-size:34px;font-weight:900;fill:var(--color-primary-strong)}
 .pen-color{width:3rem;height:3rem;border-radius:50%;border:3px solid var(--color-border);cursor:pointer}
 .pen-color[aria-pressed="true"]{border-color:var(--color-ink,#111827);transform:scale(1.12)}
+
+/* Games World */
+.game-card__glyph{display:grid;place-items:center;width:4.5rem;height:4.5rem;border-radius:1.4rem;background:var(--color-berry-soft);color:var(--color-berry);font-family:var(--font-arabic);font-size:2.6rem;font-weight:900}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-block:1.2rem}
+.memory-card{min-height:6.5rem;display:grid;place-items:center;padding:.8rem;border:3px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-berry-soft);color:var(--color-berry);font-size:2.4rem;font-weight:900;cursor:pointer;transition:transform var(--motion-fast) var(--ease-playful),background var(--motion-fast)}
+.memory-card[data-open="true"]{background:var(--color-paper);transform:rotateY(0) scale(1.02)}
+.memory-card[data-matched="true"]{border-color:var(--color-primary);background:var(--color-primary-soft);cursor:default}
+.adventure-map{display:flex;flex-wrap:wrap;gap:.7rem;padding:0;margin-block:1.2rem;list-style:none}
+.adventure-map li{display:grid;place-items:center;gap:.15rem;min-width:5.2rem;padding:.8rem;border:3px dashed var(--color-border);border-radius:var(--radius-lg);background:var(--color-paper);font-weight:900}
+.adventure-map li span{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-border);font-size:1.3rem}
+.adventure-map li[data-state="done"]{border-style:solid;border-color:var(--color-primary);background:var(--color-primary-soft)}
+.adventure-map li[data-state="done"] span{background:var(--color-marigold);color:var(--color-ink)}
+.adventure-map li[data-state="current"]{border-style:solid;border-color:var(--color-marigold);box-shadow:var(--shadow-card)}
+.choice-button--word{min-width:auto;min-height:4.5rem}
+.build-slots--sentence{flex-wrap:wrap}
+.build-slots--sentence span{min-width:auto;padding-inline:1rem;font-size:1.7rem}
+.timer-toggle{display:flex;gap:.6rem;align-items:center;min-height:3rem;font-weight:800;cursor:pointer}
+.timer-toggle input{width:1.5rem;height:1.5rem;accent-color:var(--color-primary)}
+@media(max-width:640px){.memory-grid{grid-template-columns:repeat(3,1fr)}.memory-card{min-height:5.5rem}}
+@media(max-width:380px){.memory-grid{grid-template-columns:repeat(2,1fr)}}

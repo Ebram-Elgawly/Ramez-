@@ -22,6 +22,7 @@ function lazyWithRetry<T extends { default: React.ComponentType }>(load: () => P
 const SoundsPage = lazyWithRetry(() => import('../routes/SoundsPage').then((m) => ({ default: m.SoundsPage })));
 const WordsPage = lazyWithRetry(() => import('../routes/WordsPage').then((m) => ({ default: m.WordsPage })));
 const WritingPage = lazyWithRetry(() => import('../routes/WritingPage').then((m) => ({ default: m.WritingPage })));
+const GamesPage = lazyWithRetry(() => import('../routes/GamesPage').then((m) => ({ default: m.GamesPage })));
 const WorldPage = lazyWithRetry(() => import('../routes/WorldPage').then((m) => ({ default: m.WorldPage })));
 const AdultsPage = lazyWithRetry(() => import('../routes/AdultsPage').then((m) => ({ default: m.AdultsPage })));
 const NotFoundPage = lazyWithRetry(() => import('../routes/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([{
     { path: 'worlds/sounds', element: lazyRoute(<SoundsPage />) },
     { path: 'worlds/words', element: lazyRoute(<WordsPage />) },
     { path: 'worlds/writing', element: lazyRoute(<WritingPage />) },
+    { path: 'worlds/games', element: lazyRoute(<GamesPage />) },
     { path: 'worlds/:worldId', element: lazyRoute(<WorldPage />) },
     { path: 'adults', element: lazyRoute(<AdultsPage />) },
     { path: '*', element: lazyRoute(<NotFoundPage />) },
