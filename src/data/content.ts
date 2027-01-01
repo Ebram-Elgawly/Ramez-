@@ -94,18 +94,18 @@ export const worlds: World[] = [
     activities: [{ ar: 'ابحث عن الحرف', de: 'Finde den Buchstaben' }, { ar: 'لعبة الذاكرة', de: 'Memory' }, { ar: 'مغامرة الحروف', de: 'Buchstaben-Abenteuer' }, { ar: 'كوّن الجملة', de: 'Satz bauen' }],
   },
   {
-    id: 'stories', glyph: 'ق', accent: 'sage', phase: 5, levels: ['discover', 'build', 'explore'],
+    id: 'stories', glyph: 'ق', accent: 'sage', phase: 3, levels: ['discover', 'build', 'explore'],
     title: { ar: 'جزيرة القصص', de: 'Geschichteninsel' },
     description: { ar: '28 قصة صوتية تنمو مع القارئ.', de: '28 Hörgeschichten, die mit den Lesenden wachsen.' },
     objective: { ar: 'الاستماع والقراءة والفهم مع نص مرافق وأسئلة لطيفة بعد كل قصة.', de: 'Hören, lesen und verstehen – mit Text und freundlichen Fragen nach jeder Geschichte.' },
     activities: [{ ar: 'استمع واقرأ', de: 'Hören und lesen' }, { ar: 'كلمات القصة', de: 'Wörter der Geschichte' }, { ar: 'ماذا فهمت؟', de: 'Was hast du verstanden?' }],
   },
   {
-    id: 'listening', glyph: '♪', accent: 'marigold', phase: 5, levels: ['build', 'explore'],
+    id: 'listening', glyph: '♪', accent: 'marigold', phase: 3, levels: ['discover', 'build', 'explore'],
     title: { ar: 'محطة الاستماع', de: 'Hörstation' },
     description: { ar: 'عربية وألمانية، جملة بعد جملة.', de: 'Arabisch und Deutsch, Satz für Satz.' },
     objective: { ar: 'فهم جمل قصيرة وربط الصوت بالمعنى والنص.', de: 'Kurze Sätze verstehen und Klang, Bedeutung und Text verbinden.' },
-    activities: [{ ar: 'اسمع واختر الصورة', de: 'Hören und Bild wählen' }, { ar: 'رتّب الجملة', de: 'Satz ordnen' }, { ar: 'إملاء لطيف', de: 'Freundliches Diktat' }],
+    activities: [{ ar: 'فريق الإملاء', de: 'Diktat-Team' }, { ar: 'عطلة نهاية الأسبوع', de: 'Wochenende' }, { ar: 'من أنا؟', de: 'Wer bin ich?' }],
   },
 ];
 

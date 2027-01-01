@@ -27,13 +27,13 @@ test('acceptance: simulated lazy chunk failure shows error boundary, not blank',
   await expect(page.locator('main')).not.toBeEmpty();
 });
 
-test('acceptance: two unbuilt worlds are honest foundation pages with working back link', async ({ page }) => {
-  for (const id of ['stories', 'listening']) {
-    await page.goto(`/worlds/${id}`);
-    await expect(page.locator('main h1')).toBeVisible();
-    await expect(page.getByText(/صفحة أساس حقيقية/)).toBeVisible();
-    await expect(page.locator('.activity-list li').first()).toBeVisible();
-  }
+test('acceptance: stories and listening are real activity worlds with working back link', async ({ page }) => {
+  await page.goto('/worlds/stories');
+  await expect(page.locator('main h1')).toHaveText('جزيرة القصص');
+  await expect(page.locator('.letter-card')).toHaveCount(28);
+  await page.goto('/worlds/listening');
+  await expect(page.locator('main h1')).toHaveText('محطة الاستماع');
+  await expect(page.getByRole('heading', { name: /فَرِيقُ الْإِمْلَاءِ/ })).toBeVisible();
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/#worlds$/);
   await expect(page.locator('#worlds')).toBeVisible();
@@ -53,13 +53,13 @@ test('acceptance: letters overflow-free at 375/390/768 and axe clean', async ({ 
   await page.screenshot({ path: 'docs/screenshots/acceptance-letters-768.png' });
 });
 
-test('acceptance: German LTR on home and a foundation world, progress language-safe', async ({ page }) => {
+test('acceptance: German LTR on home and stories world, progress language-safe', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await page.goto('/worlds/stories');
-  await expect(page.getByText(/echte Phase-1-Grundseite/)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Geschichteninsel');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await page.screenshot({ path: 'docs/screenshots/acceptance-german-world.png' });
