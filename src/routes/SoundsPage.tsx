@@ -145,8 +145,8 @@ export function SoundsPage() {
     </ActivityShell>
 
     <section className="activity" aria-labelledby="harakat-title">
-      <p className="eyebrow">{ar ? 'مختبر الحركات' : 'Harakat-Labor'}</p>
-      <h2 id="harakat-title">{ar ? 'الحركات تصنع موسيقى الكلمة' : 'Harakat machen die Musik der Wörter'}</h2>
+      <p className="eyebrow">{ar ? 'الْحَرَكَاتُ وَالْعَلَامَات · HARAKAT' : 'الْحَرَكَاتُ وَالْعَلَامَات · Harakat'}</p>
+      <h2 id="harakat-title">{ar ? 'الحركات والعلامات' : 'Harakat und Zeichen'}</h2>
       <div className="haraka-grid">
         {harakat.map((h) => <div key={h.id} className="haraka-card">
           <span lang="ar" dir="rtl">{h.syllable}</span>

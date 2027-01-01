@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { levels } from '../data/content';
 import { letters, type Letter } from '../data/letters';
+import { LetterVideo } from '../components/LetterVideo';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
 
 function choicesFor(target: Letter, count: number) {
@@ -42,9 +43,9 @@ export function LettersPage() {
   return <article className="letters-page">
     <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
     <header className="letters-hero">
-      <div><p className="eyebrow">{ar ? 'المرحلة 2 · نشاط تفاعلي' : 'Phase 2 · Interaktiv'}</p>
-        <h1>{ar ? 'عالم الحروف' : 'Buchstabenwelt'}</h1>
-        <p>{ar ? '28 حرفًا مع كلمات مثال بصوتها الأصلي وأشكالها. الألمانية تساعدك، والعربية هي وجهتك.' : '28 Buchstaben mit Beispielwörtern im Originalklang und ihren Formen. Deutsch hilft dir, Arabisch ist dein Ziel.'}</p></div>
+      <div><p className="eyebrow">{ar ? 'حُرُوفُنَا · UNSER ALPHABET' : 'حُرُوفُنَا · Unser Alphabet'}</p>
+        <h1>{ar ? 'كل حرف هو مغامرة!' : 'Jeder Buchstabe ist ein Abenteuer!'}</h1>
+        <p>{ar ? 'اضغط على أي حرف لتسمع اسمه وتكتشف كلمة تبدأ به. Tippe auf einen Buchstaben und höre seinen Namen.' : 'Tippe auf einen Buchstaben und höre seinen Namen. اضغط على أي حرف لتسمع اسمه وتكتشف كلمة تبدأ به.'}</p></div>
       <div className="progress-card" aria-live="polite">
         <strong>{progress.discovered.length} / 28</strong>
         <span>{ar ? 'حرفًا اكتشفته' : 'Buchstaben entdeckt'}</span>
@@ -84,9 +85,29 @@ export function LettersPage() {
         <button type="button" className="button button--primary" onClick={() => void play(selected)}>
           🔊 {ar ? `اسمع كلمة المثال «${selected.exampleAr}»` : `Beispielwort „${selected.exampleAr}“ hören`}</button>
         {audioError && <p role="alert">{ar ? 'تعذر تشغيل الصوت الآن.' : 'Der Klang konnte nicht abgespielt werden.'}</p>}
+        <h3>{ar ? 'أَشْكَالُ الْحُرُوف · BUCHSTABENFORMEN — للحرف أشكال مختلفة!' : 'أَشْكَالُ الْحُرُوف · Buchstabenformen'}</h3>
+        <p className="hint">{ar ? 'يتغيّر شكل الحرف حسب مكانه في الكلمة، عندما يكون منفردًا أو في أولها أو وسطها أو آخرها. Die Form hängt von seiner Position im Wort ab.' : 'Die Form hängt von seiner Position im Wort ab. يتغيّر شكل الحرف حسب مكانه في الكلمة.'}</p>
         <div className="forms-grid">
           {selected.forms.map((form, i) => <div key={formLabels[i]}><span lang="ar" dir="rtl">{form}</span><small>{formLabels[i]}</small></div>)}
         </div>
+      </div>
+    </section>
+
+    <LetterVideo letter={selected} ar={ar} onPlayExample={() => void play(selected)} />
+
+    <section aria-labelledby="nonconnectors-title">
+      <p className="eyebrow">{ar ? 'قَاعِدَةٌ مُهِمَّة · WICHTIGE REGEL' : 'قَاعِدَةٌ مُهِمَّة · Wichtige Regel'}</p>
+      <h2 id="nonconnectors-title">{ar ? '٦ حروف لا تتصل بما بعدها' : '6 Buchstaben verbinden sich nicht mit dem nächsten'}</h2>
+      <p>{ar ? 'هذه الحروف تتصل بالحرف الذي قبلها من اليمين، لكنها لا تتصل بالحرف الذي بعدها من اليسار. Sie verbinden sich mit dem Buchstaben rechts, aber nicht mit dem folgenden Buchstaben links.' : 'Sie verbinden sich mit dem Buchstaben rechts, aber nicht mit dem folgenden Buchstaben links. هذه الحروف تتصل بالحرف الذي قبلها من اليمين، لكنها لا تتصل بالحرف الذي بعدها من اليسار.'}</p>
+      <div className="nonconnectors">
+        {letters.filter((l) => !l.connects).map((l) => { const legacyExample: Record<string, [string, string]> = { 'ا': ['بَاب', 'Tür'], 'د': ['مَدْرَسَة', 'Schule'], 'ذ': ['بِذْرَة', 'Samen'], 'ر': ['كُرَة', 'Ball'], 'ز': ['مَزْرَعَة', 'Bauernhof'], 'و': ['حِوَار', 'Dialog'] }; const ex = legacyExample[l.glyph] ?? [l.exampleAr, l.exampleDe]; return (
+          <article key={l.id}>
+            <span className="nc-glyph" lang="ar" dir="rtl">{l.glyph}</span>
+            <strong>{l.nameAr} · {ex[1]}</strong>
+            <span lang="ar" dir="rtl">{ex[0]}</span>
+            <small>{ar ? '✓ يتصل بالحرف السابق على اليمين · ✕ لا يتصل بالحرف التالي على اليسار' : '✓ Verbindung nach rechts · ✕ Keine Verbindung nach links'}</small>
+          </article>
+        ); })}
       </div>
     </section>
 

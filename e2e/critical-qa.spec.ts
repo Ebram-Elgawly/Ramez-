@@ -25,7 +25,7 @@ test('no route stays blank: all render an h1, no console/network errors', async 
 test('letters renders content at 320px without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/worlds/letters');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('عالم الحروف');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('كل حرف هو مغامرة!');
   await expect(page.locator('.letter-card')).toHaveCount(28);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);

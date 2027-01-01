@@ -49,9 +49,9 @@ export function StoriesPage() {
       <header className="letters-hero">
         <div>
           <p className="eyebrow">{ar ? 'حِكَايَاتُ الْحُرُوف · BUCHSTABENGESCHICHTEN' : 'حِكَايَاتُ الْحُرُوف · Buchstabengeschichten'}</p>
-          <h1>{ar ? 'جزيرة القصص' : 'Geschichteninsel'}</h1>
+          <h1>{ar ? 'كل حرف له حكايته! 📖' : 'Jeder Buchstabe hat seine Geschichte! 📖'}</h1>
           <p>{ar
-            ? 'كل حرف له حكايته! اختر حرفًا واقرأ قصته المشكّلة، وابحث عن الحرف الملوّن داخل الكلمات وعدّ كم مرة تكرر.'
+            ? 'اختاري حرفًا واقرئي قصته. ابحثي عن الحرف الملوّن داخل الكلمات، وعدّي كم مرة تكرر.'
             : 'Jeder Buchstabe hat seine Geschichte! Wähle einen Buchstaben, lies die vokalisierte Geschichte und zähle den farbigen Buchstaben.'}</p>
           <p className="hint">{ar
             ? 'النصوص الثمانية والعشرون وتسجيلاتها الأصلية مسترجعة من موقع «حروفي» الأصلي.'

@@ -27,7 +27,7 @@ test('home is Arabic RTL, level switch and German LTR work', async ({ page }) =>
 
 test('world, adults and 404 routes are real', async ({ page }) => {
   await page.goto('/worlds/letters');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('عالم الحروف');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('كل حرف هو مغامرة!');
   await expect(page.locator('.letter-card').first()).toBeVisible();
   await page.goto('/adults');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('للكبار');

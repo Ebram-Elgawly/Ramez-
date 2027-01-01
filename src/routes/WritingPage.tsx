@@ -97,8 +97,8 @@ export function WritingPage() {
   return <article className="letters-page">
     <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
     <header className="letters-hero">
-      <div><p className="eyebrow">{ar ? 'المرحلة 2.4 · نشاط تفاعلي' : 'Phase 2.4 · Interaktiv'}</p>
-        <h1>{ar ? 'عالم الكتابة' : 'Schreibwelt'}</h1>
+      <div><p className="eyebrow">{ar ? 'وَقْتُ التَّمْرِين · ÜBUNGSZEIT' : 'وَقْتُ التَّمْرِين · Übungszeit'}</p>
+        <h1>{ar ? 'هيا نتدرّب! اكتب الحرف · Schreibwerkstatt' : 'هيا نتدرّب! Schreibwerkstatt'}</h1>
         <p>{ar
           ? 'نتتبّع الحروف ونكتبها بأيدينا من اليمين إلى اليسار، ونرى كيف يتغير شكل الحرف داخل الكلمة. الألمانية تساعدك، والعربية هي وجهتك.'
           : 'Wir spuren Buchstaben nach und schreiben sie selbst von rechts nach links und sehen, wie sich ihre Form im Wort verändert. Deutsch hilft dir, Arabisch ist dein Ziel.'}</p>
