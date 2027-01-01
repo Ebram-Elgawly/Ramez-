@@ -18,7 +18,7 @@ export function GameFolderPage() {
       <Link className="back-link" to="/worlds/games-city">
         {ar ? '→ مدينة الألعاب · Spielestadt' : '← Spielestadt · مدينة الألعاب'}
       </Link>
-      <header className="letters-hero">
+      <header className="folder-head">
         <div>
           <p className="eyebrow">
             <span lang="ar" dir="rtl">{folder.kickerAr}</span>
