@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('crocodile catch game: birds really fly, arrow shoots, score grows', async ({ page }) => {
-  await page.goto('/worlds/legacy-activities?letter=ت#animal-catch');
+  await page.goto('/worlds/games-city/crocodile');
   const scene = page.getByTestId('catch-scene');
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toBeVisible();
@@ -57,7 +57,7 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
 });
 
 test('heroes ball flies to the goal and name wheel really spins', async ({ page }) => {
-  await page.goto('/worlds/legacy-activities#heroes');
+  await page.goto('/worlds/games-city/heroes');
   const ball = page.getByTestId('heroes-ball');
   await ball.scrollIntoViewIfNeeded();
   const before = await ball.boundingBox();
@@ -66,7 +66,7 @@ test('heroes ball flies to the goal and name wheel really spins', async ({ page 
   const during = await ball.boundingBox();
   expect(before && during && Math.abs(during.y - before.y)).toBeGreaterThan(10);
 
-  await page.goto('/worlds/legacy-activities#name-wheel');
+  await page.goto('/worlds/games-city/name-wheel');
   await page.getByLabel(/أسماء الطلاب/).fill('أحمد\nبسمة\nتالا\nثائر');
   await page.getByRole('button', { name: /جهّز العجلة/ }).click();
   const disc = page.getByTestId('name-wheel-disc');
@@ -80,7 +80,7 @@ test('heroes ball flies to the goal and name wheel really spins', async ({ page 
 });
 
 test('animated games page has no serious axe violations', async ({ page }) => {
-  await page.goto('/worlds/legacy-activities?letter=ت#animal-catch');
+  await page.goto('/worlds/games-city/crocodile');
   await page.getByTestId('catch-scene').scrollIntoViewIfNeeded();
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

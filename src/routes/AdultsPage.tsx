@@ -27,7 +27,7 @@ export function AdultsPage() {
       <div className="adult-grid">
         {cards.map(([title, body]) => <section key={title} className="adult-card"><h2>{title}</h2><p>{body}</p></section>)}
       </div>
-      <p><Link className="button button--secondary" to="/worlds/legacy-activities">{ar ? 'أدوات الفصل: عجلة الأسماء وكلمات من حروفي · Namensrad' : 'Klassenwerkzeuge: Namensrad und Wörter aus Buchstaben'}</Link></p>
+      <p><Link className="button button--secondary" to="/worlds/games-city">{ar ? 'أدوات الفصل: عجلة الأسماء وكلمات من حروفي · Namensrad' : 'Klassenwerkzeuge: Namensrad und Wörter aus Buchstaben'}</Link></p>
       <Link className="button button--primary" to="/">{ar ? 'عودة إلى رحلة الطفل' : 'Zurück zur Kinderreise'}</Link>
     </article>
   );

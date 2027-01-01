@@ -40,7 +40,10 @@ function FingerCanvas({ label, guide }: { label: string; guide: string }) {
   </div>;
 }
 
-export function LegacyActivitiesPage() {
+export function LegacyActivitiesPage({ only, embedded = false, animalLetter, lockAnimal = false }: {
+  only?: string; embedded?: boolean; animalLetter?: string | undefined; lockAnimal?: boolean | undefined;
+} = {}) {
+  const show = (id: string) => !only || only === id;
   const { locale } = useApp();
   const [searchParams] = useSearchParams();
   const ar = locale === 'ar';
@@ -87,7 +90,7 @@ export function LegacyActivitiesPage() {
 
   // Animal catch
   const [animalIndex, setAnimalIndex] = useState(() => {
-    const i = animalGames.findIndex((g) => g.letter === searchParams.get('letter'));
+    const i = animalGames.findIndex((g) => g.letter === (animalLetter ?? searchParams.get('letter')));
     return i >= 0 ? i : 1;
   });
   const animal = animalGames[animalIndex]!;
@@ -138,6 +141,7 @@ export function LegacyActivitiesPage() {
   }, [pictureWord, pictureIndex]);
 
   return <article className="letters-page">
+    {!embedded && <>
     <Link className="back-link" to="/#worlds">{ar ? '→ عودة إلى خريطة العوالم' : '← Zurück zur Weltenkarte'}</Link>
     <header className="letters-hero">
       <div>
@@ -155,8 +159,9 @@ export function LegacyActivitiesPage() {
         <small>{dual('بلا حساب طفل وبلا تتبع', 'Kein Kinderkonto, kein Tracking')}</small>
       </div>
     </header>
+    </>}
 
-    <div id="word-search" tabIndex={-1}><ActivityShell locale={locale} title={dual('ابحث عن الكلمات', 'Wörtersuche')}
+    {show('word-search') && <div id="word-search" tabIndex={-1}><ActivityShell locale={locale} title={dual('ابحث عن الكلمات', 'Wörtersuche')}
       objective={dual('العب واكتشف', 'Spielen und entdecken')}
       instruction={ar ? 'اختر كلمة، ثم اضغط حروفها المتجاورة في خط مستقيم بالترتيب، وبعدها اكتبها.' : 'Wähle ein Wort, tippe seine benachbarten Buchstaben in einer geraden Linie an und schreibe es dann.'}>
       <div className="level-switch" role="group" aria-label={dual('جولات بحث الكلمات', 'Runden der Wörtersuche')}>
@@ -209,9 +214,9 @@ export function LegacyActivitiesPage() {
         setSearchMsg(ok ? (ar ? 'رائع، كتبتها صح! ⭐' : 'Sehr gut, richtig geschrieben! ⭐') : (ar ? 'جرّب كلمة وجدتها في الشبكة.' : 'Versuche ein Wort, das du gefunden hast.'));
         if (ok) record(`legacy-wordsearch-write-${round.id}`, true);
       }}>{dual('تحقق', 'Prüfen')}</button>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="words-from-letters" tabIndex={-1}><ActivityShell locale={locale} title={dual('من حروفي أصنع كلمات', 'Wörter aus meinen Buchstaben')}
+    {show('words-from-letters') && <div id="words-from-letters" tabIndex={-1}><ActivityShell locale={locale} title={dual('من حروفي أصنع كلمات', 'Wörter aus meinen Buchstaben')}
       objective={dual('للمعلم والطفل', 'Für Lehrkraft und Kind')}
       instruction={ar ? 'علّم الحروف التي درستموها، وسنقترح كلمات لا تستخدم إلا هذه الحروف. يمكن تكرار الحرف داخل الكلمة.' : 'Wähle die gelernten Buchstaben. Wir zeigen passende Wörter; ein Buchstabe darf sich wiederholen.'}>
       <p><strong>{learned.length} / 28</strong></p>
@@ -229,9 +234,9 @@ export function LegacyActivitiesPage() {
         </div>)}
       </div>
       {!fromLetters.length && <p>{ar ? 'اختر حروفًا أكثر لتظهر كلمات مناسبة.' : 'Wähle mehr Buchstaben, damit passende Wörter erscheinen.'}</p>}
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="build-word" tabIndex={-1}><ActivityShell locale={locale} title={dual('كوّن كلمة من الحروف', 'Wort aus Buchstaben bilden')}
+    {show('build-word') && <div id="build-word" tabIndex={-1}><ActivityShell locale={locale} title={dual('كوّن كلمة من الحروف', 'Wort aus Buchstaben bilden')}
       objective={dual('شاهد الحروف منفصلة ثم اكتبها متصلة', 'Verbinde die Buchstaben')}
       instruction={ar ? `الكلمة ${buildIndex + 1} من 30 وتعني ${buildWord.de}. اجمع الحروف ثم اكتب الكلمة بإصبعك.` : `Wort ${buildIndex + 1} von 30, es bedeutet ${buildWord.de}. Verbinde die Buchstaben und schreibe das Wort.`}>
       <div className="level-switch" role="group" aria-label={dual('مستوى تكوين الكلمة', 'Stufe Wort bilden')}>
@@ -272,9 +277,9 @@ export function LegacyActivitiesPage() {
         <button type="button" className="button button--quiet" onClick={() => { setBuildSeq([]); setBuildMsg(''); }}>{dual('ابدأ من جديد', 'Noch einmal')}</button>
         <button type="button" className="button button--primary" onClick={() => { setBuildIndex((buildIndex + 1) % 30); setBuildSeq([]); setBuildMsg(''); }}>{dual('الكلمة التالية', 'Nächstes Wort')}</button>
       </div>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="guesser" tabIndex={-1}><ActivityShell locale={locale} title={dual('مخمّن الكلمات', 'Wort-Rätsel')}
+    {show('guesser') && <div id="guesser" tabIndex={-1}><ActivityShell locale={locale} title={dual('مخمّن الكلمات', 'Wort-Rätsel')}
       objective={dual('خمّن الحروف ثم اكتب الكلمة', 'Errate die Buchstaben')}
       instruction={ar ? 'خمّن حروف الكلمة واكتشفها، ثم اكتبها. لديك 6 قلوب.' : 'Errate die Buchstaben, entdecke das Wort und schreibe es. Du hast 6 Herzen.'}>
       <p aria-live="polite">{'♥ '.repeat(hearts)}{'♡ '.repeat(6 - hearts)} · {dual('المحاولات المتبقية', 'Versuche übrig')}</p>
@@ -304,22 +309,22 @@ export function LegacyActivitiesPage() {
         }}>{dual('تحقق', 'Prüfen')}</button>
         <button type="button" className="button button--quiet" onClick={() => { setGuessIndex(guessIndex + 1); setGuessed([]); setGuessWrite(''); setGuessMsg(''); }}>{dual('كلمة جديدة', 'Neues Wort')}</button>
       </div>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="animal-catch" tabIndex={-1}><ActivityShell locale={locale} title={dual('حديقة الحيوانات والحروف', 'Tiere und Buchstaben')}
+    {show('animal-catch') && <div id="animal-catch" tabIndex={-1}><ActivityShell locale={locale} title={dual('حديقة الحيوانات والحروف', 'Tiere und Buchstaben')}
       objective={dual('اصطد 10 طيور تحمل أشكال الحرف', 'Fange 10 Vögel')}
       instruction={ar ? `ساعد ${animal.animalAr} في اصطياد 10 طيور تحمل أشكال حرف ${animal.letterNameAr}.` : `Hilf ${animal.animalDe}, 10 Vögel mit Formen von ${animal.letterNameDe} zu fangen.`}>
-      <div className="level-switch" role="group" aria-label={dual('اختر لعبة الحيوان', 'Tierspiel wählen')}>
+      {!lockAnimal && <div className="level-switch" role="group" aria-label={dual('اختر لعبة الحيوان', 'Tierspiel wählen')}>
         {animalGames.map((game, i) => <button key={game.letter} type="button" aria-pressed={animalIndex === i}
           onClick={() => { setAnimalIndex(i); setCatchSeed(catchSeed + 1); }}>
           <span aria-hidden="true">{game.emoji}</span> {ar ? `${game.animalAr} وحرف ${game.letterNameAr}` : `${game.animalDe} · ${game.letterNameDe}`}
         </button>)}
-      </div>
+      </div>}
       <AnimatedCatchGame key={`${animal.letter}-${catchSeed}`} game={animal} ar={ar}
         onComplete={() => record(`legacy-animal-${animal.letter}`, true)} />
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="heroes" tabIndex={-1}><ActivityShell locale={locale} title={dual('أبطال الحروف', 'Buchstaben-Helden')}
+    {show('heroes') && <div id="heroes" tabIndex={-1}><ActivityShell locale={locale} title={dual('أبطال الحروف', 'Buchstaben-Helden')}
       objective={dual('تحدي التسديد', 'Schuss-Challenge')}
       instruction={ar ? 'اختر حرفًا، ثم سدّد الكرة نحو المرمى الذي يحمل الشكل المطلوب. لديك 10 تسديدات.' : 'Wähle einen Buchstaben und schieße den Ball in das Tor mit der gesuchten Form. Du hast 10 Schüsse.'}>
       <label className="intro-field">{dual('اختر الحرف', 'Buchstaben wählen')}
@@ -352,9 +357,9 @@ export function LegacyActivitiesPage() {
       </div>
       {shot >= 10 && <p><strong>{dual(`انتهت اللعبة: ${goals} أهداف من 10`, `Spiel beendet: ${goals} Tore von 10`)}</strong></p>}
       <button type="button" className="button button--quiet" onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); }}>{dual('العب من جديد', 'Noch einmal spielen')}</button>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="picture-letter" tabIndex={-1}><ActivityShell locale={locale} title={dual('لعبة الصورة والحرف', 'Bild-Buchstaben-Spiel')}
+    {show('picture-letter') && <div id="picture-letter" tabIndex={-1}><ActivityShell locale={locale} title={dual('لعبة الصورة والحرف', 'Bild-Buchstaben-Spiel')}
       objective={dual('أي حرف يناسب الصورة؟', 'Welcher Buchstabe passt?')}
       instruction={ar ? `شاهد الصورة واختر الحرف الذي تبدأ به الكلمة. الكلمة تعني ${pictureWord.de}.` : `Schau das Bild an und wähle den Anfangsbuchstaben. Das Wort bedeutet ${pictureWord.de}.`}>
       <p className="word-prompt" aria-hidden="true">{pictureWord.emoji}</p>
@@ -368,9 +373,9 @@ export function LegacyActivitiesPage() {
       </div>
       <p aria-live="polite">{pictureMsg}</p>
       <button type="button" className="button button--quiet" onClick={() => { setPictureIndex(pictureIndex + 1); setPictureMsg(''); }}>{dual('صورة جديدة', 'Neues Bild')}</button>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="flags" tabIndex={-1}><ActivityShell locale={locale} title={dual('خمّن الدولة وكوّن اسمها', 'Land erraten und Namen bilden')}
+    {show('flags') && <div id="flags" tabIndex={-1}><ActivityShell locale={locale} title={dual('خمّن الدولة وكوّن اسمها', 'Land erraten und Namen bilden')}
       objective={dual('بديل نصي آمن للعبة الأعلام', 'Sichere Text-Alternative zum Flaggen-Spiel')}
       instruction={ar ? `عاصمة الدولة هي ${country.capitalAr}. رتّب الحروف لتكوين اسم الدولة، ثم اكتبه بإصبعك. صور الأعلام الأصلية تنتظر توثيق الترخيص.` : `Die Hauptstadt ist ${country.capitalDe}. Ordne die Buchstaben zum Ländernamen und schreibe ihn. Flaggenbilder warten auf die Rechteprüfung.`}>
       <p><strong>{countryIndex % countryItems.length + 1} / {countryItems.length}</strong> 🌍 · {dual(`العاصمة: ${country.capitalAr}`, `Hauptstadt: ${country.capitalDe}`)}</p>
@@ -397,9 +402,9 @@ export function LegacyActivitiesPage() {
         <button type="button" className="button button--quiet" onClick={() => { setCountrySeq([]); setCountryMsg(''); }}>{dual('ابدأ من جديد', 'Noch einmal')}</button>
         <button type="button" className="button button--primary" onClick={() => { setCountryIndex(countryIndex + 1); setCountrySeq([]); setCountryMsg(''); }}>{dual('الدولة التالية', 'Nächstes Land')}</button>
       </div>
-    </ActivityShell></div>
+    </ActivityShell></div>}
 
-    <div id="name-wheel" tabIndex={-1}><ActivityShell locale={locale} title={dual('عجلة الأسماء', 'Namensrad')}
+    {show('name-wheel') && <div id="name-wheel" tabIndex={-1}><ActivityShell locale={locale} title={dual('عجلة الأسماء', 'Namensrad')}
       objective={dual('من عليه الدور؟ · للمعلم', 'Wer ist dran? · Für Lehrkräfte')}
       instruction={ar ? 'اكتب أسماء طلاب الفصل، لف العجلة، ودعها تختار صاحب الدور. الأسماء مؤقتة لهذه الحصة فقط ولا تُحفظ ولا تُرسل.' : 'Schreibe die Namen der Klasse auf und lass das Glücksrad entscheiden. Die Namen werden nicht gespeichert.'}>
       <label className="intro-field">{dual('أسماء الطلاب، كل اسم في سطر', 'Namen der Kinder, je ein Name pro Zeile')}
@@ -456,6 +461,6 @@ export function LegacyActivitiesPage() {
         <section className="word-card"><h3>{dual('تم اختيارهم', 'Schon dran')}</h3><p>{chosen.join(' · ') || '—'}</p></section>
       </div>
       <p className="hint">{ar ? 'لا توجد قراءة خط خارجية؛ اكتب الاسم أو راجعه بنفسك قبل إضافته.' : 'Keine externe Handschrifterkennung; Namen bitte selbst prüfen.'}</p>
-    </ActivityShell></div>
+    </ActivityShell></div>}
   </article>;
 }
