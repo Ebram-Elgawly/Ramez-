@@ -74,19 +74,6 @@ function ballTexture() {
   });
 }
 
-function netTexture() {
-  const tex = canvasTexture(256, 256, (c) => {
-    c.clearRect(0, 0, 256, 256);
-    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 3;
-    for (let i = 0; i <= 256; i += 32) {
-      c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 256); c.stroke();
-      c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke();
-    }
-  });
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
 function jerseyTexture(word: string, firstForm: string, number: number) {
   return canvasTexture(512, 512, (c) => {
     c.clearRect(0, 0, 512, 512);
@@ -148,29 +135,164 @@ function jerseyTexture(word: string, firstForm: string, number: number) {
 const mat = (color: number, rough = 0.85) =>
   new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
 
-function buildGoal(sign: THREE.Texture, net: THREE.Texture) {
-  const group = new THREE.Group();
-  const postMat = mat(0xffffff, 0.35);
-  const post = (x: number) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, GOAL_H, 14), postMat);
-    m.position.set(x, GOAL_H / 2, 0); m.castShadow = true; group.add(m);
-  };
-  post(-GOAL_W / 2); post(GOAL_W / 2);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, GOAL_W + 0.14, 14), postMat);
-  bar.rotation.z = Math.PI / 2; bar.position.y = GOAL_H; bar.castShadow = true; group.add(bar);
+interface NetSystem {
+  group: THREE.Group;
+  update: (impact: THREE.Vector3 | null, age: number, calm: boolean) => void;
+}
 
-  const netMat = new THREE.MeshBasicMaterial({
-    map: net, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.9,
+/**
+ * Procedural knotted goal net: real cord segments and knot beads built
+ * as two InstancedMeshes per goal (no images). The profile matches a
+ * real goal — shallow at the crossbar, deeper at the ground, slanted
+ * back — with a slight natural sag. On a goal the back bulges locally
+ * around the ball's entry point and ripples back to rest.
+ */
+function buildNet(): NetSystem {
+  const group = new THREE.Group();
+  const TOP_DEPTH = 0.78;
+  const BOTTOM_DEPTH = 1.38;
+  const backZ = (y: number) => -(BOTTOM_DEPTH - (BOTTOM_DEPTH - TOP_DEPTH) * (y / GOAL_H));
+
+  const nodes: THREE.Vector3[] = [];
+  const segments: [number, number][] = [];
+  const addSurface = (
+    nu: number, nv: number,
+    point: (u: number, v: number) => THREE.Vector3,
+  ) => {
+    const base = nodes.length;
+    for (let j = 0; j <= nv; j++) {
+      for (let i = 0; i <= nu; i++) nodes.push(point(i / nu, j / nv));
+    }
+    const at = (i: number, j: number) => base + j * (nu + 1) + i;
+    for (let j = 0; j <= nv; j++) {
+      for (let i = 0; i < nu; i++) segments.push([at(i, j), at(i + 1, j)]);
+    }
+    for (let i = 0; i <= nu; i++) {
+      for (let j = 0; j < nv; j++) segments.push([at(i, j), at(i, j + 1)]);
+    }
+  };
+
+  // Slanted back, sagging gently outward between the frame edges.
+  addSurface(20, 14, (u, v) => {
+    const x = -GOAL_W / 2 + u * GOAL_W;
+    const y = v * GOAL_H;
+    const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+    return new THREE.Vector3(x, y - sag * 0.035, backZ(y) - sag * 0.055);
   });
-  const depth = 1.25;
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(GOAL_W, GOAL_H), netMat);
-  back.position.set(0, GOAL_H / 2, -depth); back.name = 'net-back'; group.add(back);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(GOAL_W, depth), netMat);
-  top.rotation.x = Math.PI / 2; top.position.set(0, GOAL_H, -depth / 2); group.add(top);
+  // Roof from the crossbar back to the top of the slanted back.
+  addSurface(20, 5, (u, v) => {
+    const x = -GOAL_W / 2 + u * GOAL_W;
+    const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+    return new THREE.Vector3(x, GOAL_H - sag * 0.07, -TOP_DEPTH * v);
+  });
+  // Trapezoid sides: front edge at the posts, slanted rear edge.
   [-GOAL_W / 2, GOAL_W / 2].forEach((x) => {
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(depth, GOAL_H), netMat);
-    side.rotation.y = Math.PI / 2; side.position.set(x, GOAL_H / 2, -depth / 2); group.add(side);
+    addSurface(9, 14, (u, v) => {
+      const y = v * GOAL_H;
+      const z = u * backZ(y);
+      const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      return new THREE.Vector3(x - Math.sign(x) * sag * 0.045, y - sag * 0.025, z);
+    });
   });
+
+  const cordGeo = new THREE.CylinderGeometry(0.0145, 0.0145, 1, 6, 1, true);
+  cordGeo.translate(0, 0.5, 0);
+  const cordMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.55, metalness: 0.0, emissive: 0x3a4148, emissiveIntensity: 0.55,
+  });
+  const cords = new THREE.InstancedMesh(cordGeo, cordMat, segments.length);
+  cords.name = 'net-cords';
+  cords.castShadow = true;
+  cords.receiveShadow = true;
+  cords.frustumCulled = false;
+  group.add(cords);
+
+  const knotGeo = new THREE.IcosahedronGeometry(0.027, 0);
+  const knots = new THREE.InstancedMesh(knotGeo, cordMat, nodes.length);
+  knots.name = 'net-knots';
+  knots.frustumCulled = false;
+  group.add(knots);
+
+  const displaced = nodes.map((n) => n.clone());
+  const matrix = new THREE.Matrix4();
+  const quat = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const dir = new THREE.Vector3();
+  const scale = new THREE.Vector3();
+
+  const update = (impact: THREE.Vector3 | null, age: number, calm: boolean) => {
+    nodes.forEach((basePos, i) => {
+      const p = displaced[i]!;
+      p.copy(basePos);
+      if (impact && age >= 0) {
+        // Front frame stays fixed; deeper net moves most.
+        const depthFactor = THREE.MathUtils.clamp(-basePos.z / BOTTOM_DEPTH, 0, 1);
+        const dist = Math.hypot(basePos.x - impact.x, basePos.y - impact.y);
+        const local = Math.exp(-(dist * dist) / 0.42);
+        const envelope = Math.exp(-age * (calm ? 5.2 : 2.7));
+        const bulge = (calm ? 0.16 : 0.34) * local * envelope;
+        const ripple = Math.sin(dist * 9 - age * 26) * 0.045
+          * Math.exp(-dist * 1.15) * envelope;
+        p.z -= (bulge + ripple) * depthFactor;
+        p.y -= bulge * 0.12 * depthFactor;
+      }
+    });
+    segments.forEach(([a, b], i) => {
+      const start = displaced[a]!;
+      dir.subVectors(displaced[b]!, start);
+      const len = Math.max(dir.length(), 0.0001);
+      quat.setFromUnitVectors(up, dir.normalize());
+      scale.set(1, len, 1);
+      matrix.compose(start, quat, scale);
+      cords.setMatrixAt(i, matrix);
+    });
+    displaced.forEach((p, i) => {
+      matrix.compose(p, new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
+      knots.setMatrixAt(i, matrix);
+    });
+    cords.instanceMatrix.needsUpdate = true;
+    knots.instanceMatrix.needsUpdate = true;
+  };
+  update(null, -1, false);
+  return { group, update };
+}
+
+function buildGoal(sign: THREE.Texture) {
+  const group = new THREE.Group();
+  const postMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.28, metalness: 0.12,
+  });
+  const tube = (from: THREE.Vector3, to: THREE.Vector3, radius: number) => {
+    const dir = new THREE.Vector3().subVectors(to, from);
+    const len = dir.length();
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 14), postMat);
+    mesh.position.copy(from).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  const hw = GOAL_W / 2;
+  // Front frame.
+  tube(new THREE.Vector3(-hw, 0, 0), new THREE.Vector3(-hw, GOAL_H, 0), 0.075);
+  tube(new THREE.Vector3(hw, 0, 0), new THREE.Vector3(hw, GOAL_H, 0), 0.075);
+  tube(new THREE.Vector3(-hw - 0.07, GOAL_H, 0), new THREE.Vector3(hw + 0.07, GOAL_H, 0), 0.075);
+  // Rear stanchions and ground rails that carry the net, as on a real goal.
+  [-hw, hw].forEach((x) => {
+    tube(new THREE.Vector3(x, GOAL_H, 0), new THREE.Vector3(x, GOAL_H, -0.78), 0.045);
+    tube(new THREE.Vector3(x, GOAL_H, -0.78), new THREE.Vector3(x, 0, -1.38), 0.045);
+    tube(new THREE.Vector3(x, 0.035, 0), new THREE.Vector3(x, 0.035, -1.38), 0.04);
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), postMat);
+    joint.position.set(x, GOAL_H, 0);
+    joint.castShadow = true;
+    group.add(joint);
+  });
+  tube(new THREE.Vector3(-hw, 0.035, -1.38), new THREE.Vector3(hw, 0.035, -1.38), 0.04);
+
+  const net = buildNet();
+  group.add(net.group);
+  group.userData.net = net;
 
   const signMesh = new THREE.Mesh(
     new THREE.BoxGeometry(3.5, 1.5, 0.12),
@@ -257,6 +379,8 @@ interface SimState {
   resolved: boolean;
   netShake: number;
   netGoal: number;
+  netImpact: THREE.Vector3;
+  netAge: number;
   kickTime: number;
 }
 
@@ -446,10 +570,8 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
       scene.add(rail);
     });
 
-    const net = netTexture();
-    net.repeat.set(7, 5);
     const goalGroups = GOAL_X.map((x, i) => {
-      const g = buildGoal(signTexture(stateRef.current.goals[i]?.form ?? ''), net);
+      const g = buildGoal(signTexture(stateRef.current.goals[i]?.form ?? ''));
       g.position.set(x, 0, GOAL_Z);
       scene.add(g);
       return g;
@@ -480,7 +602,7 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
 
     const sim: SimState = {
       mode: 'ready', vel: new THREE.Vector3(), spin: new THREE.Vector3(),
-      flightTime: 0, resolved: false, netShake: 0, netGoal: -1, kickTime: -1,
+      flightTime: 0, resolved: false, netShake: 0, netGoal: -1, netImpact: new THREE.Vector3(), netAge: -1, kickTime: -1,
     };
 
     const setMode = (m: SimState['mode']) => { sim.mode = m; setBallState(m); };
@@ -488,7 +610,8 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
       ball.position.copy(BALL_START);
       ball.rotation.set(0, 0, 0);
       sim.vel.set(0, 0, 0); sim.flightTime = 0; sim.resolved = false;
-      sim.netShake = 0; sim.kickTime = -1;
+      sim.netShake = 0; sim.netAge = -1; sim.kickTime = -1;
+      goalGroups.forEach((g) => (g.userData.net as NetSystem).update(null, -1, false));
       kickLeg.rotation.x = 0;
       traj.visible = false;
       setPower(0);
@@ -614,12 +737,17 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
         else kickLeg.rotation.x = Math.max(-0.68 + (t - 0.3) * 2.2, 0) * (t < 0.62 ? 1 : 0);
         if (t > 0.75) { kickLeg.rotation.x = 0; sim.kickTime = -1; }
       }
-      // net shake decay
-      if (sim.netShake > 0) {
-        sim.netShake = Math.max(0, sim.netShake - dt * 1.6);
-        const g = goalGroups[sim.netGoal];
-        const back = g?.getObjectByName('net-back');
-        if (back) back.position.z = -1.25 - Math.sin(elapsed * 34) * 0.16 * sim.netShake;
+      // Local net bulge + ripple after a goal, easing back to rest.
+      if (sim.netAge >= 0 && sim.netGoal >= 0) {
+        sim.netAge += dt;
+        const net = goalGroups[sim.netGoal]?.userData.net as NetSystem | undefined;
+        if (sim.netAge > 1.35) {
+          net?.update(null, -1, calmNow);
+          sim.netAge = -1;
+          sim.netShake = 0;
+        } else {
+          net?.update(sim.netImpact, sim.netAge, calmNow);
+        }
       }
       if (sim.mode === 'flying') {
         const subSteps = Math.max(1, Math.ceil(dt / 0.016));
@@ -651,9 +779,23 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
             sim.vel.x += (ball.position.x > 0 ? 1.6 : -1.6);
             ball.position.z = GOAL_Z + BALL_R;
           } else if (gi >= 0 && ball.position.y < GOAL_H) {
-            sim.netGoal = gi; sim.netShake = 1;
-            sim.vel.multiplyScalar(0.16); sim.vel.z = -1.4;
+            sim.netGoal = gi; sim.netShake = 1; sim.netAge = 0;
+            sim.netImpact.set(ball.position.x - GOAL_X[gi]!, ball.position.y, 0);
+            sim.vel.x *= 0.08;
+            sim.vel.y = Math.min(sim.vel.y, 0) * 0.2;
+            sim.vel.z = -2.3;
             resolve(stateRef.current.goals[gi]?.correct ? 'correct' : 'wrong');
+          }
+        }
+        // The net catches the ball: it cannot pass the slanted back.
+        if (sim.resolved && sim.netGoal >= 0) {
+          const backDepth = 1.38 - 0.6 * THREE.MathUtils.clamp(ball.position.y / GOAL_H, 0, 1);
+          const limitZ = GOAL_Z - backDepth + BALL_R * 0.72;
+          if (ball.position.z < limitZ) {
+            ball.position.z = limitZ;
+            sim.vel.z = Math.abs(sim.vel.z) * 0.22;
+            sim.vel.x *= 0.55;
+            sim.spin.multiplyScalar(0.5);
           }
         }
         const speed = sim.vel.length();
