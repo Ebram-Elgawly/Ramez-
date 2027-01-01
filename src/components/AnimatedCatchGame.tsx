@@ -140,6 +140,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
       ? ((bow.top + bow.height / 2 - scene.top) / scene.height) * 100
       : scene && hunter
         ? ((hunter.top + hunter.height * BOW_POINT.y - scene.top) / scene.height) * 100 : 76;
+    el.blur();
     if (sound) sfx.shoot();
     // The very arrow nocked on the bow leaves it: the nocked arrow hides,
     // this full arrow (head, shaft, fletching) flies from the bow grip
@@ -151,7 +152,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
     setPhaseBoth('flying');
     setArrow({ sx, sy, dx, dy, angle, key: Date.now() });
     const flightMs = calm ? 320 : 480;
-    const reloadMs = calm ? 220 : 1050;
+    const reloadMs = calm ? 200 : 450;
     timersRef.current.push(window.setTimeout(() => {
       setArrow(null);
       setPhaseBoth('reloading');

@@ -392,26 +392,27 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 @keyframes catch-string-vibrate{0%{transform:translateX(-7px)}25%{transform:translateX(5px)}
   50%{transform:translateX(-3px)}75%{transform:translateX(2px)}100%{transform:none}}
 .catch-reload-arrow{transform-box:fill-box;transform-origin:center;
-  animation:catch-reload-arrow 1.05s ease-in-out forwards}
+  animation:catch-reload-arrow .45s ease-in-out forwards}
 @keyframes catch-reload-arrow{
   0%{transform:translateY(10px) rotate(0deg);opacity:0}
   18%{transform:translateY(-14px) rotate(-6deg);opacity:1}
   45%{transform:translate(26px,-22px) rotate(38deg);opacity:1}
   78%{transform:translate(66px,18px) rotate(82deg);opacity:1}
   100%{transform:translate(81px,37px) rotate(90deg);opacity:0}}
-.catch-reload-arm{stroke-dasharray:120;stroke-dashoffset:120;animation:catch-reload-arm 1.05s ease-in-out forwards}
+.catch-reload-arm{stroke-dasharray:120;stroke-dashoffset:120;animation:catch-reload-arm .45s ease-in-out forwards}
 @keyframes catch-reload-arm{0%{stroke-dashoffset:120;opacity:0}25%{stroke-dashoffset:0;opacity:1}
   80%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-.catch-reload-hand{animation:catch-reload-hand 1.05s ease-in-out forwards}
+.catch-reload-hand{animation:catch-reload-hand .45s ease-in-out forwards}
 @keyframes catch-reload-hand{0%{transform:translate(56px,42px);opacity:0}
   25%{transform:translate(0,-12px);opacity:1}
   55%{transform:translate(34px,-16px);opacity:1}
   85%{transform:translate(80px,24px);opacity:1}
   100%{transform:translate(86px,28px);opacity:0}}
 .catch-scene.is-calm .catch-flying-arrow,.catch-scene.is-calm .catch-flying-arrow-svg,
+.catch-scene.is-calm .catch-bowstring{animation-duration:.3s!important}
 .catch-scene.is-calm .catch-reload-arrow,.catch-scene.is-calm .catch-reload-arm,
-.catch-scene.is-calm .catch-reload-hand,.catch-scene.is-calm .catch-bowstring{animation-duration:.3s!important}
+.catch-scene.is-calm .catch-reload-hand{animation-duration:.2s!important}
 @media(prefers-reduced-motion:reduce){
-  .catch-flying-arrow,.catch-flying-arrow-svg,.catch-reload-arrow,.catch-reload-arm,
-  .catch-reload-hand,.catch-bowstring{animation-duration:.3s!important}
+  .catch-flying-arrow,.catch-flying-arrow-svg,.catch-bowstring{animation-duration:.3s!important}
+  .catch-reload-arrow,.catch-reload-arm,.catch-reload-hand{animation-duration:.2s!important}
 }
