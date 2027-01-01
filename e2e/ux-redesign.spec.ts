@@ -13,11 +13,12 @@ test('mobile bottom tab bar navigates to games city', async ({ page }) => {
   await expect(tabBar).toBeVisible();
   await tabBar.getByRole('link', { name: /الألعاب/ }).click();
   await expect(page).toHaveURL(/games-city/);
-  await expect(page.getByRole('link', { name: /العب الآن: التمساح/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /التمساح وصيد الحروف/ })).toBeVisible();
 });
 
 test('catch game has speed levels and sound toggle', async ({ page }) => {
   await page.goto('/worlds/games-city/crocodile');
+  await page.getByTestId('catch-start').click();
   await page.getByTestId('catch-speed-fast').click();
   await expect(page.getByTestId('catch-speed-fast')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('catch-sound').click();

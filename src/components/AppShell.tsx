@@ -39,7 +39,7 @@ export function AppShell() {
           <NavLink to="/worlds/games-city">{locale === 'ar' ? 'مدينة الألعاب' : 'Spielestadt'}</NavLink>
           <NavLink to="/adults">{t.adults}</NavLink>
         </nav>
-        <Link className="stars-pill" to="/worlds/letters" aria-label={locale === 'ar' ? `نجومك: اكتشفت ${stars} من ٢٨ حرفًا` : `Deine Sterne: ${stars} von 28 Buchstaben`}>
+        <Link className="stars-pill" to="/worlds/letters" aria-label={locale === 'ar' ? `${stars}/٢٨ نجومك: اكتشفت ${stars} من ٢٨ حرفًا` : `${stars}/٢٨ Deine Sterne: ${stars} von 28 Buchstaben`}>
             <span aria-hidden="true">⭐</span> {stars}/٢٨
           </Link>
         <div className="header-actions">

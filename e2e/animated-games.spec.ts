@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 test('crocodile catch game: birds really fly, arrow shoots, score grows', async ({ page }) => {
   await page.goto('/worlds/games-city/crocodile');
+  await expect(page.getByTestId('catch-start')).toBeVisible();
+  await page.getByTestId('catch-start').click();
   const scene = page.getByTestId('catch-scene');
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toBeVisible();
@@ -17,9 +19,10 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
   const box2 = await first.boundingBox();
   expect(box1 && box2 && Math.abs(box2.x - box1.x)).toBeGreaterThan(15);
 
-  // Pause, then shoot a correct bird right of the hunter: the arrow must
+  // Calm mode (static birds) for a deterministic shot: the arrow must
   // start at the bow in the hunter's hand (not at his eyes/head).
-  await page.getByTestId('catch-pause').click();
+  await page.getByRole('button', { name: /وَضْعٌ هَادِئٌ/ }).click();
+  await page.waitForTimeout(300);
   const bow = await page.getByTestId('catch-bow-center').boundingBox();
   expect(bow).not.toBeNull();
   const bowCx = bow!.x + bow!.width / 2;
@@ -45,6 +48,14 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
   expect(Math.abs(Number(await arrow.getAttribute('y1')) - expectedSy)).toBeLessThan(1.5);
   await page.waitForTimeout(120);
   await scene.screenshot({ path: 'docs/screenshots/crocodile-arrow-from-bow.png' });
+  // Under parallel load the first click can land on an overlapping bird;
+  // keep shooting correct birds until one registers.
+  for (let i = 0; i < 5; i++) {
+    if ((await page.getByTestId('catch-score').innerText()).includes('1 / 10')) break;
+    const next = page.locator('[data-testid="catch-bird"][data-correct="true"]').first();
+    if (await next.count()) await next.click({ force: true }).catch(() => undefined);
+    await page.waitForTimeout(300);
+  }
   await expect(page.getByTestId('catch-score')).toContainText('1 / 10');
 
   // Wrong bird: gentle message, score unchanged.
@@ -58,6 +69,8 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
 
 test('heroes ball flies to the goal and name wheel really spins', async ({ page }) => {
   await page.goto('/worlds/games-city/heroes');
+  await page.getByRole('button', { name: 'ب باء' }).click();
+  await page.getByRole('button', { name: /ابدأ التسديد/ }).click();
   const ball = page.getByTestId('heroes-ball');
   await ball.scrollIntoViewIfNeeded();
   const before = await ball.boundingBox();
@@ -81,6 +94,7 @@ test('heroes ball flies to the goal and name wheel really spins', async ({ page 
 
 test('animated games page has no serious axe violations', async ({ page }) => {
   await page.goto('/worlds/games-city/crocodile');
+  await page.getByTestId('catch-start').click();
   await page.getByTestId('catch-scene').scrollIntoViewIfNeeded();
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

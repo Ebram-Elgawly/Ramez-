@@ -19,7 +19,8 @@ export function GamesPage() {
   const { locale, level, setLevel } = useApp();
   const ar = locale === 'ar';
   const { progress, record } = useProgress();
-  const [round, setRound] = useState(0);
+  const [rounds, setRounds] = useState({ find: 0, puzzle: 0, listen: 0, adventure: 0, sentence: 0 });
+  const bump = (k: keyof typeof rounds) => setRounds((r) => ({ ...r, [k]: r[k] + 1 }));
   const [audioError, setAudioError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playToken = useRef(0);
@@ -46,8 +47,8 @@ export function GamesPage() {
     <button type="button" className="button button--secondary" onClick={() => void play(word)}
       aria-label={`${ar ? 'اسمع الكلمة' : 'Wort hören'} · ${word.ar}`}>🔊 {ar ? 'اسمع الكلمة' : 'Wort hören'}</button>
   ) : <small className="hint">{ar ? 'لا يوجد تسجيل موثق لهذه الكلمة بعد.' : 'Für dieses Wort gibt es noch keine geprüfte Aufnahme.'}</small>;
-  const nextBtn = (label?: string) => (
-    <button type="button" className="button button--quiet" onClick={() => setRound(round + 1)}>
+  const nextBtn = (game: keyof typeof rounds, label?: string) => (
+    <button type="button" className="button button--quiet" onClick={() => bump(game)}>
       {label ?? (ar ? 'جولة جديدة ←' : 'Neue Runde →')}</button>
   );
   const feedback = (status: 'idle' | 'correct' | 'retry', okText: string) => (
@@ -58,6 +59,7 @@ export function GamesPage() {
   );
 
   // A — Find the Letter
+  const round = rounds.find;
   const findTarget = letters[(round * 7 + 1) % letters.length]!;
   const findGrid = useMemo(() => findChoices(findTarget, findCount(level), round), [findTarget, level, round]);
   const [findStatus, setFindStatus] = useState<'idle' | 'correct' | 'retry'>('idle');
@@ -72,15 +74,15 @@ export function GamesPage() {
   }, [timerOn, findStatus, round]);
 
   // B — Word Puzzle
-  const puzzleTarget = pool.filter((w) => [...w.ar].length >= 3)[(round * 5 + 11) % pool.filter((w) => [...w.ar].length >= 3).length]!;
+  const puzzleTarget = pool.filter((w) => [...w.ar].length >= 3)[(rounds.puzzle * 5 + 11) % pool.filter((w) => [...w.ar].length >= 3).length]!;
   const puzzleLetters = useMemo(
-    () => seededShuffle([...puzzleTarget.ar].map((c, i) => ({ c, key: `${i}-${c}` })), round + 3),
-    [puzzleTarget, round],
+    () => seededShuffle([...puzzleTarget.ar].map((c, i) => ({ c, key: `${i}-${c}` })), rounds.puzzle + 3),
+    [puzzleTarget, rounds.puzzle],
   );
   const [built, setBuilt] = useState<string[]>([]);
   const [puzzleStatus, setPuzzleStatus] = useState<'idle' | 'correct' | 'retry'>('idle');
   const [puzzleHint, setPuzzleHint] = useState(false);
-  useEffect(() => { setBuilt([]); setPuzzleStatus('idle'); setPuzzleHint(false); }, [round, level]);
+  useEffect(() => { setBuilt([]); setPuzzleStatus('idle'); setPuzzleHint(false); }, [rounds.puzzle, level]);
 
   // C — Memory Match
   const [memorySeed, setMemorySeed] = useState(0);
@@ -89,7 +91,10 @@ export function GamesPage() {
   const [matched, setMatched] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const memoryDone = matched.length === deck.length / 2 && deck.length > 0;
-  useEffect(() => { setFlipped([]); setMatched([]); setMoves(0); }, [level, memorySeed]);
+  const flipTimer = useRef<number | null>(null);
+  useEffect(() => { setFlipped([]); setMatched([]); setMoves(0);
+    return () => { if (flipTimer.current) window.clearTimeout(flipTimer.current); };
+  }, [level, memorySeed]);
   function flip(key: string, pairId: string) {
     if (flipped.includes(key) || matched.includes(pairId) || flipped.length >= 2) return;
     const next = [...flipped, key];
@@ -104,25 +109,25 @@ export function GamesPage() {
         if (done.length === deck.length / 2) record(`games-memory-complete-${level}-${memorySeed}`, true);
       } else {
         record(`games-memory-${pairId}-${level}`, false);
-        setTimeout(() => setFlipped([]), 900);
+        flipTimer.current = window.setTimeout(() => setFlipped([]), 900);
       }
     }
   }
 
   // D — Listen and Catch
   const listenPool = audioWords.filter((w) => pool.includes(w));
-  const listenTarget = listenPool[(round * 5 + 3) % listenPool.length]!;
+  const listenTarget = listenPool[(rounds.listen * 5 + 3) % listenPool.length]!;
 
   // E — Letter Adventure
-  const steps = useMemo(() => adventureSteps(round), [round]);
+  const steps = useMemo(() => adventureSteps(rounds.adventure), [rounds.adventure]);
   const [stepIndex, setStepIndex] = useState(0);
   const [stepStatus, setStepStatus] = useState<'idle' | 'correct' | 'retry'>('idle');
-  useEffect(() => { setStepIndex(0); setStepStatus('idle'); }, [round, level]);
+  useEffect(() => { setStepIndex(0); setStepStatus('idle'); }, [rounds.adventure, level]);
   const step = steps[Math.min(stepIndex, steps.length - 1)]!;
   const adventureDone = stepIndex >= steps.length;
   const stepChoices = useMemo(() => {
     if (step.kind === 'letter' || step.kind === 'first-letter') {
-      return findChoices(step.letter, count, round + stepIndex).map((l) => ({
+      return findChoices(step.letter, count, rounds.adventure + stepIndex).map((l) => ({
         id: String(l.id), ariaLabel: `${l.glyph} ${ar ? l.nameAr : l.nameDe}`,
         label: <span className="choice-letter" lang="ar" dir="rtl">{l.glyph}</span>,
       }));
@@ -136,7 +141,7 @@ export function GamesPage() {
             lang={step.kind === 'listen-word' ? 'ar' : 'de'} dir={step.kind === 'listen-word' ? 'rtl' : 'ltr'}>
             {step.kind === 'listen-word' ? w.ar : w.de}</span>,
     }));
-  }, [step, count, round, stepIndex, ar, pool]);
+  }, [step, count, rounds.adventure, stepIndex, ar, pool]);
   const stepAnswer = step.kind === 'letter' || step.kind === 'first-letter' ? String(step.letter.id) : step.word.id;
   const stepPrompt = {
     'letter': ar ? `ابحث عن حرف «${step.letter.glyph}» (${step.letter.nameAr}).` : `Finde den Buchstaben „${step.letter.glyph}“ (${step.letter.nameDe}).`,
@@ -147,14 +152,14 @@ export function GamesPage() {
   }[step.kind];
 
   // F — Build the Sentence
-  const sentenceTarget = sentencePool(level)[round % sentencePool(level).length]!;
+  const sentenceTarget = sentencePool(level)[rounds.sentence % sentencePool(level).length]!;
   const sentenceTokens = useMemo(
-    () => seededShuffle(sentenceTarget.tokens.map((t, i) => ({ t, key: `${i}-${t}` })), round + 9),
-    [sentenceTarget, round],
+    () => seededShuffle(sentenceTarget.tokens.map((t, i) => ({ t, key: `${i}-${t}` })), rounds.sentence + 9),
+    [sentenceTarget, rounds.sentence],
   );
   const [sentenceBuilt, setSentenceBuilt] = useState<string[]>([]);
   const [sentenceStatus, setSentenceStatus] = useState<'idle' | 'correct' | 'retry'>('idle');
-  useEffect(() => { setSentenceBuilt([]); setSentenceStatus('idle'); }, [round, level]);
+  useEffect(() => { setSentenceBuilt([]); setSentenceStatus('idle'); }, [rounds.sentence, level]);
 
   return <article className="letters-page">
     <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
@@ -221,7 +226,7 @@ export function GamesPage() {
           }}><span className="choice-letter" lang="ar" dir="rtl">{l.glyph}</span></button>)}
       </div>
       {feedback(findStatus, ar ? `أحسنت! وجدت حرف «${findTarget.glyph}»` : `Sehr gut! Du hast „${findTarget.glyph}“ gefunden`)}
-      {nextBtn()}
+      {nextBtn('find')}
     </ActivityShell>
     </div>
 
@@ -258,7 +263,7 @@ export function GamesPage() {
         <button type="button" className="button button--quiet" onClick={() => setPuzzleHint(true)}>
           {ar ? 'أحتاج تلميحًا' : 'Ich brauche einen Tipp'}</button>
         {playBtn(puzzleTarget)}
-        {nextBtn()}
+        {nextBtn('puzzle')}
       </div>
       {puzzleHint && <p className="hint">{ar
         ? `تبدأ الكلمة بحرف «${[...puzzleTarget.ar][0]}» وهي «${puzzleTarget.ar}».`
@@ -310,7 +315,7 @@ export function GamesPage() {
         ? 'استمع إلى التسجيل الأصلي — إنه ينطق كلمة المثال نفسها — ثم اختر الكلمة الصحيحة.'
         : 'Höre die Originalaufnahme – sie spricht das Beispielwort selbst – und wähle das richtige Wort.'}>
       {playBtn(listenTarget)}
-      <ChoiceActivity key={`listen-${round}-${level}`} locale={locale} answerId={listenTarget.id}
+      <ChoiceActivity key={`listen-${rounds.listen}-${level}`} locale={locale} answerId={listenTarget.id}
         hint={ar ? `الكلمة تعني ${listenTarget.de}.` : `Das Wort bedeutet ${listenTarget.de}.`}
         onResult={(c) => record(`games-listen-${listenTarget.id}-${level}`, c)}
         choices={wordChoices(listenTarget, count, listenPool).map((w) => ({
@@ -320,7 +325,7 @@ export function GamesPage() {
             ? <span className="choice-emoji" aria-hidden="true">{w.emoji}</span>
             : <span className="choice-word" lang="ar" dir="rtl">{w.ar}</span>,
         }))} />
-      {nextBtn()}
+      {nextBtn('listen')}
     </ActivityShell>
     </div>
 
@@ -340,7 +345,7 @@ export function GamesPage() {
       </ol>
       {!adventureDone && <>
         {(step.kind === 'listen-word' || step.kind === 'meaning') && playBtn(step.word)}
-        <ChoiceActivity key={`adv-${round}-${stepIndex}-${level}`} locale={locale} answerId={stepAnswer}
+        <ChoiceActivity key={`adv-${rounds.adventure}-${stepIndex}-${level}`} locale={locale} answerId={stepAnswer}
           hint={ar ? `الكلمة «${step.word.ar}» تعني ${step.word.de}.` : `„${step.word.ar}“ bedeutet ${step.word.de}.`}
           onResult={(c) => {
             record(`games-adventure-${step.kind}-${level}`, c);
@@ -356,7 +361,7 @@ export function GamesPage() {
       {adventureDone && <div className="activity__feedback" aria-live="polite">
         <strong>{ar ? 'مبروك يا بطل! أكملت محطات المغامرة الخمس ⭐⭐⭐' : 'Glückwunsch! Du hast alle fünf Stationen geschafft ⭐⭐⭐'}</strong>
       </div>}
-      {nextBtn(ar ? 'مغامرة جديدة ←' : 'Neues Abenteuer →')}
+      {nextBtn('adventure', ar ? 'مغامرة جديدة ←' : 'Neues Abenteuer →')}
     </ActivityShell>
     </div>
 
@@ -392,7 +397,7 @@ export function GamesPage() {
       <div className="sound-row">
         <button type="button" className="button button--quiet" onClick={() => { setSentenceBuilt([]); setSentenceStatus('idle'); }}>
           {ar ? 'ابدأ من جديد' : 'Noch einmal beginnen'}</button>
-        {nextBtn()}
+        {nextBtn('sentence')}
       </div>
     </ActivityShell>
     </div>
