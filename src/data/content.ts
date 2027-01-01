@@ -88,10 +88,10 @@ export const worlds: World[] = [
   },
   {
     id: 'games', glyph: '★', accent: 'berry', phase: 2, levels: ['discover', 'build', 'explore'],
-    title: { ar: 'عالم الألعاب', de: 'Spielewelt' },
-    description: { ar: 'ست ألعاب عربية بلا ضغط وقت أو ترتيب عام.', de: 'Sechs arabische Spiele ohne Zeitdruck oder Rangliste.' },
+    title: { ar: 'مدينة الألعاب', de: 'Spielestadt' },
+    description: { ar: 'التمساح والبطة والثعلب يصطادون الحروف، وأبطال الحروف وبحث الكلمات والمزيد.', de: 'Krokodil, Ente und Fuchs fangen Buchstaben, dazu Helden, Wörtersuche und mehr.' },
     objective: { ar: 'تثبيت الحروف والكلمات بتغذية راجعة فورية وتلميحات تساعد على المحاولة من جديد.', de: 'Buchstaben und Wörter mit sofortigem Feedback und hilfreichen Tipps festigen.' },
-    activities: [{ ar: 'ابحث عن الحرف', de: 'Finde den Buchstaben' }, { ar: 'لعبة الذاكرة', de: 'Memory' }, { ar: 'مغامرة الحروف', de: 'Buchstaben-Abenteuer' }, { ar: 'كوّن الجملة', de: 'Satz bauen' }],
+    activities: [{ ar: 'التمساح وصيد الحروف', de: 'Krokodil fängt Buchstaben' }, { ar: 'أبطال الحروف', de: 'Buchstaben-Helden' }, { ar: 'ابحث عن الكلمات', de: 'Wörtersuche' }, { ar: 'عجلة الأسماء', de: 'Namensrad' }],
   },
   {
     id: 'stories', glyph: 'ق', accent: 'sage', phase: 3, levels: ['discover', 'build', 'explore'],

@@ -1,0 +1,129 @@
+/* UX redesign batch — design system v2 (loaded after global.css).
+   Principles for a 6–10 Arabic–German child + teacher/parent:
+   one clear next step, thumb-sized targets (≥56px), colour-coded worlds,
+   visible progress without pressure, bottom tab bar on phones. */
+
+:root{
+  --target:3.5rem; --radius-lg:1.75rem;
+  --shadow-card:0 10px 28px rgb(24 51 47/.10),0 2px 6px rgb(24 51 47/.06);
+  --shadow-lift:0 18px 40px rgb(24 51 47/.16),0 4px 10px rgb(24 51 47/.08);
+  --font-arabic:"Noto Naskh Arabic","Traditional Arabic","Geeza Pro","Segoe UI",serif;
+  --font-ui:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+}
+body{background:
+  radial-gradient(circle at 6% 0%,rgb(231 154 22/.20),transparent 26rem),
+  radial-gradient(circle at 96% 8%,rgb(56 189 248/.16),transparent 28rem),
+  radial-gradient(circle at 50% 110%,rgb(15 92 85/.10),transparent 30rem),
+  var(--color-paper)}
+.button{min-height:3.5rem;border-radius:999px;box-shadow:0 3px 0 rgb(24 51 47/.18)}
+.button:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 rgb(24 51 47/.18)}
+.button--primary{background:linear-gradient(135deg,#12836f,var(--color-primary))}
+.button--adventure{font-size:1.3rem;padding:1rem 2.2rem}
+
+/* Header: compact, never clips; bottom tab bar replaces nav on phones */
+.site-header{gap:1rem;padding-block:.6rem}
+.site-nav a{font-size:1.05rem}
+.stars-pill{display:inline-flex;align-items:center;gap:.4rem;min-height:3rem;padding:.4rem 1rem;
+  border-radius:999px;background:var(--color-marigold-soft);border:2px solid var(--color-marigold);
+  font-weight:950;color:#7a4b00;text-decoration:none;white-space:nowrap}
+.tab-bar{display:none}
+@media(max-width:820px){
+  .site-header{flex-wrap:nowrap}
+  .site-nav{display:none}
+  .brand__words small{display:none}
+  .settings summary,.language-button{min-height:3rem;padding-inline:.8rem}
+  main{padding-bottom:6.5rem}
+  .tab-bar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset-inline:0;bottom:0;z-index:40;
+    background:rgb(255 253 247/.96);backdrop-filter:blur(14px);border-top:2px solid var(--color-border);
+    padding:.45rem .6rem calc(.45rem + env(safe-area-inset-bottom))}
+  .tab-bar a{display:grid;justify-items:center;gap:.1rem;min-height:3.6rem;padding:.35rem .2rem;
+    border-radius:1.1rem;text-decoration:none;font-weight:900;font-size:.92rem;color:var(--color-muted)}
+  .tab-bar a .tab-icon{font-size:1.55rem;line-height:1}
+  .tab-bar a.active{background:var(--color-primary-soft);color:var(--color-primary-strong)}
+  .site-footer{padding-bottom:7rem}
+}
+
+/* Home: one clear next step */
+.next-step{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.1rem;
+  margin-top:1.4rem;padding:1.1rem 1.3rem;border-radius:var(--radius-lg);text-decoration:none;
+  background:linear-gradient(120deg,var(--color-primary-strong),#12836f);color:#fff;box-shadow:var(--shadow-lift)}
+.next-step__icon{display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:1.3rem;
+  background:rgb(255 255 255/.18);font-size:2.3rem}
+.next-step strong{font-size:1.45rem;display:block;line-height:1.4}
+.next-step small{opacity:.92;font-weight:750}
+.next-step__go{font-size:2rem;font-weight:950}
+@media(max-width:560px){.next-step{grid-template-columns:auto 1fr}.next-step__go{display:none}}
+.journey{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:1rem;padding:0;list-style:none}
+.journey li{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .95rem;border-radius:999px;
+  background:rgb(255 255 255/.85);border:2px solid var(--color-border);font-weight:900}
+.journey li[data-done="true"]{background:var(--color-marigold-soft);border-color:var(--color-marigold)}
+.world-card{border-width:3px}
+.world-card__glyph{box-shadow:inset 0 -6px 0 rgb(24 51 47/.08)}
+
+/* Games city: featured first game + colourful folder cards */
+.city-hero{padding-block:1.6rem .4rem}
+.city-hero h1{font-size:clamp(2.4rem,6vw,4.2rem)}
+.game-feature{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2rem;
+  padding:1.4rem;border-radius:2rem;text-decoration:none;color:#fff;margin-block:1.2rem;
+  background:linear-gradient(120deg,#0284c7,#0f5c55 70%);box-shadow:var(--shadow-lift);position:relative;overflow:hidden}
+.game-feature::after{content:"⭐";position:absolute;inset-inline-end:6rem;top:.6rem;font-size:1.6rem;opacity:.8}
+.game-feature__emoji{font-size:4.6rem;line-height:1;filter:drop-shadow(0 8px 10px rgb(0 0 0/.25))}
+.game-feature strong{font-size:clamp(1.6rem,4vw,2.3rem);display:block;line-height:1.35}
+.game-feature small{font-weight:800;opacity:.94}
+.game-feature .button{background:#fff;color:var(--color-primary-strong)}
+@media(max-width:640px){.game-feature{grid-template-columns:auto 1fr}.game-feature .button{grid-column:1/-1}}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-block:1.2rem}
+.folder-card{display:grid;gap:.35rem;align-content:start;padding:1.25rem;border-radius:var(--radius-lg);
+  background:var(--color-surface);border:3px solid var(--color-border);text-decoration:none;
+  box-shadow:var(--shadow-card);transition:transform var(--motion-fast) var(--ease-playful),box-shadow var(--motion-fast)}
+.folder-card:hover{transform:translateY(-5px) rotate(-.3deg);box-shadow:var(--shadow-lift)}
+.folder-card:active{transform:scale(.98)}
+.folder-card__emoji{display:grid;place-items:center;width:4.6rem;height:4.6rem;border-radius:1.4rem;font-size:2.6rem}
+.folder-card strong{font-size:1.4rem;line-height:1.45}
+.folder-card small{color:var(--color-muted);font-weight:750}
+.folder-card__de{font-weight:900;color:var(--color-primary-strong)}
+.folder-card__play{margin-top:.5rem;font-weight:950;color:var(--color-coral-text)}
+.folder-card[data-tone="0"] .folder-card__emoji{background:#dcfce7}
+.folder-card[data-tone="1"] .folder-card__emoji{background:#fef9c3}
+.folder-card[data-tone="2"] .folder-card__emoji{background:#ffedd5}
+.folder-card[data-tone="3"] .folder-card__emoji{background:#dbeafe}
+.folder-card[data-tone="4"] .folder-card__emoji{background:#fce7f3}
+.folder-card[data-tone="5"] .folder-card__emoji{background:#ede9fe}
+
+/* Game folder page header */
+.folder-head{padding:1.3rem 1.5rem;border-radius:var(--radius-lg);margin-block:1rem;
+  background:linear-gradient(120deg,var(--color-primary-soft),var(--color-marigold-soft));
+  border:3px solid var(--color-border)}
+.folder-head h1{font-size:clamp(1.9rem,5vw,3.2rem);margin-bottom:.3rem}
+.folder-head p{margin:.25rem 0}
+
+/* Catch game upgrades */
+.catch-speed{display:inline-flex;gap:.35rem;padding:.3rem;border-radius:999px;background:var(--color-surface);border:2px solid var(--color-border)}
+.catch-speed button{min-height:2.9rem;padding:.4rem 1rem;border:0;border-radius:999px;background:transparent;font-weight:950;cursor:pointer;color:var(--color-muted)}
+.catch-speed button[aria-pressed="true"]{background:var(--color-primary);color:#fff}
+.catch-combo{font-weight:950;color:var(--color-coral-text);min-height:1.6rem;margin:0}
+.catch-scene.is-hit{animation:catch-scene-shake .32s ease-in-out}
+@keyframes catch-scene-shake{25%{transform:translateX(4px)}55%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.catch-particle{position:absolute;z-index:8;pointer-events:none;font-size:1.5rem;
+  animation:catch-particle-fly 1s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes catch-particle-fly{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(40deg)}}
+@media(prefers-reduced-motion:reduce){.catch-scene.is-hit,.catch-particle{animation:none!important}}
+html[data-motion="reduced"] .catch-scene.is-hit,html[data-motion="reduced"] .catch-particle{animation:none!important}
+.page-enter{animation:page-enter .32s cubic-bezier(.2,.9,.25,1) both}
+@keyframes page-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rise-in{animation:page-enter .45s cubic-bezier(.2,.9,.25,1) both}
+.folder-grid>*:nth-child(2) .rise-in,.world-grid>*:nth-child(2){animation-delay:.05s}
+@media(prefers-reduced-motion:reduce){.page-enter,.rise-in{animation:none}}
+html[data-motion="reduced"] .page-enter,html[data-motion="reduced"] .rise-in{animation:none}
+html,body{overflow-x:clip}
+.button--adventure{background:linear-gradient(135deg,var(--color-coral),#b93a28)}
+@media(max-width:820px){
+  .site-header{padding-inline:.8rem;gap:.45rem}
+  .brand__words{display:none}
+  .brand__mark{width:2.7rem;height:2.7rem;font-size:1.6rem}
+  .stars-pill{min-height:2.7rem;padding:.3rem .7rem}
+  .header-actions{gap:.4rem;margin-inline-start:auto}
+  .language-button span{display:none}
+  .settings summary{padding-inline:.7rem}
+}

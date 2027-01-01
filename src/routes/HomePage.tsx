@@ -24,7 +24,7 @@ export function HomePage() {
           <h1 id="hero-title">{ar ? <>مَرْحَبًا بِكَ يَا <span>بَطَلَ</span> الْعَرَبِيَّةِ!</> : <>Willkommen, <span>Champion</span> der arabischen Sprache!</>}</h1>
           <p className="hero__lead">{ar ? 'أنا جمول، رفيقك في رحلة تعلّم العربية. الألمانية جسرنا، والعربية وجهتنا — حرفًا حرفًا وقصةً قصة.' : 'Ich bin Jamal, dein Begleiter auf der Arabisch-Reise. Deutsch ist unsere Brücke, Arabisch unser Ziel – Buchstabe für Buchstabe.'}</p>
           <div className="hero__actions">
-            <a className="button button--primary button--adventure" href="#worlds">{ar ? 'ابدأ المغامرة' : 'Abenteuer starten'}</a>
+            <Link className="button button--primary button--adventure" to="/worlds/games-city/crocodile">{ar ? '🐊 الْعَبْ مَعَ التِّمْسَاحِ' : '🐊 Mit dem Krokodil spielen'}</Link>
             <Link className="button button--secondary" to="/worlds/letters">{ar ? 'قابل الحروف' : 'Buchstaben treffen'}</Link>
           </div>
           <ul className="trust-list" aria-label={ar ? 'مبادئ المنتج' : 'Produktprinzipien'}>
@@ -38,6 +38,22 @@ export function HomePage() {
             <progress max={28} value={discovered} aria-label={ar ? 'تقدم الحروف' : 'Buchstabenfortschritt'} />
             <Link to="/worlds/letters">{ar ? 'أكمل من هنا' : 'Hier weiterlernen'}</Link>
           </div>
+          <Link className="next-step" to={discovered > 0 && discovered < 28 ? '/worlds/letters' : '/worlds/games-city/crocodile'}>
+            <span className="next-step__icon" aria-hidden="true">{discovered > 0 && discovered < 28 ? '🔤' : '🐊'}</span>
+            <span>
+              <strong>{discovered > 0 && discovered < 28
+                ? (ar ? 'خُطْوَتُكَ التَّالِيَةُ: أَكْمِلِ الْحُرُوفَ' : 'Dein nächster Schritt: Buchstaben weiter')
+                : (ar ? 'خُطْوَتُكَ التَّالِيَةُ: صَيْدُ الْحُرُوفِ مَعَ التِّمْسَاحِ' : 'Dein nächster Schritt: Buchstabenjagd mit dem Krokodil')}</strong>
+              <small>{ar ? 'خطوة واحدة واضحة · Ein klarer nächster Schritt' : 'Ein klarer nächster Schritt · خطوة واحدة واضحة'}</small>
+            </span>
+            <span className="next-step__go" aria-hidden="true">{ar ? '←' : '→'}</span>
+          </Link>
+          <ol className="journey" aria-label={ar ? 'خريطة رحلتك' : 'Deine Reisekarte'}>
+            <li data-done={discovered > 0}>🔤 {ar ? 'الحروف' : 'Buchstaben'}</li>
+            <li>🔊 {ar ? 'الأصوات' : 'Klänge'}</li>
+            <li>📖 {ar ? 'القصص' : 'Geschichten'}</li>
+            <li>🎈 {ar ? 'مدينة الألعاب' : 'Spielestadt'}</li>
+          </ol>
         </div>
         <div className="hero__art">
           <Jamal label={ar ? 'جمول الجمل، رفيقك في رحلة تعلّم العربية' : 'Jamal das Kamel, dein Begleiter auf der Arabisch-Reise'} />
@@ -74,8 +90,9 @@ export function HomePage() {
           <p>{ar ? 'سبعة عوالم، كل عالم له هدف واضح ونشاط حقيقي يُبنى في مرحلته المعلنة.' : 'Sieben Welten – jede mit klarem Ziel und echter Aktivität in ihrer angegebenen Phase.'}</p>
         </div>
         <div className="world-grid">
-          {worlds.map((world) => (
-            <Link key={world.id} className={`world-card world-card--${world.accent}`} to={`/worlds/${world.id}`}>
+          {worlds.map((world, wi) => (
+            <div className="rise-in">
+            <Link className={`world-card world-card--${world.accent}`} to={`/worlds/${world.id}`}>
               <span className="world-card__glyph" aria-hidden="true">{world.glyph}</span>
               <span className="world-card__body">
                 <strong>{world.title[locale]}</strong>
@@ -85,6 +102,7 @@ export function HomePage() {
               </span>
               <span className="world-card__arrow" aria-hidden="true">{ar ? '←' : '→'}</span>
             </Link>
+            </div>
           ))}
         </div>
       </section>

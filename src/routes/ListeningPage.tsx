@@ -12,7 +12,8 @@ function normalize(text: string): string {
   return text.replace(/[ً-ٰٟ]/g, '').replace(/[.!؟?،,]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-export function ListeningPage() {
+export function ListeningPage({ only, embedded = false }: { only?: string; embedded?: boolean } = {}) {
+  const show = (id: string) => !only || only === id;
   const { locale } = useApp();
   const ar = locale === 'ar';
   const { progress, record } = useProgress();
@@ -69,6 +70,7 @@ export function ListeningPage() {
 
   return (
     <article className="letters-page">
+      {!embedded && <>
       <Link className="back-link" to="/#worlds">{ar ? '→' : '←'} {ar ? 'عودة إلى خريطة العوالم' : 'Zurück zur Weltenkarte'}</Link>
       <header className="letters-hero">
         <div>
@@ -87,8 +89,9 @@ export function ListeningPage() {
           <progress max={90} value={dictDone} aria-label={ar ? 'تقدم الإملاء' : 'Diktatfortschritt'} />
         </div>
       </header>
+      </>}
 
-      <section className="activity" aria-labelledby="dictation-title">
+      {show('dictation') && <section className="activity" aria-labelledby="dictation-title">
         <p className="eyebrow">{ar ? 'لَعِبٌ جَمَاعِيّ · GEMEINSAM SCHREIBEN' : 'لَعِبٌ جَمَاعِيّ · Gemeinsam schreiben'}</p>
         <h2 id="dictation-title">{ar ? 'فَرِيقُ الْإِمْلَاءِ ✍️' : 'Diktat-Team ✍️'}</h2>
         <p className="activity__instruction">{ar
@@ -135,9 +138,9 @@ export function ListeningPage() {
               : (ar ? 'محاولة جميلة! قارنوا كتابتكم بالجملة وحاولوا مرة أخرى.' : 'Schöner Versuch! Vergleicht eure Schreibweise mit dem Satz.')}</strong>
           </div>
         )}
-      </section>
+      </section>}
 
-      <section className="activity" aria-labelledby="weekend-title">
+      {show('weekend') && <section className="activity" aria-labelledby="weekend-title">
         <p className="eyebrow">{ar ? 'عُطْلَةُ نِهَايَةِ الْأُسْبُوعِ · WOCHENENDE' : 'عُطْلَةُ نِهَايَةِ الْأُسْبُوعِ · Wochenende'}</p>
         <h2 id="weekend-title" lang="ar" dir="rtl">مَاذَا فَعَلْتَ فِي عُطْلَةِ نِهَايَةِ الْأُسْبُوعِ؟</h2>
         <p className="activity__instruction">{ar
@@ -179,9 +182,9 @@ export function ListeningPage() {
               <p key={s.id} lang="ar" dir="rtl" className="story-line">{s.ar}</p>
             ))}
         </div>
-      </section>
+      </section>}
 
-      <section className="activity" aria-labelledby="intro-title">
+      {show('intro') && <section className="activity" aria-labelledby="intro-title">
         <p className="eyebrow">{ar ? 'مَنْ أَنَا؟ وَمَاذَا أُحِبُّ؟ · WER BIN ICH?' : 'مَنْ أَنَا؟ · Wer bin ich?'}</p>
         <h2 id="intro-title">{ar ? 'من أنا؟ وماذا أحب؟' : 'Wer bin ich und was mag ich?'}</h2>
         <p className="activity__instruction">{ar
@@ -215,7 +218,7 @@ export function ListeningPage() {
             ? 'بلا صورة وبلا حساب: البطاقة تعيش في جلستك الحالية فقط.'
             : 'Ohne Foto und ohne Konto: Die Karte lebt nur in deiner aktuellen Sitzung.'}</p>
         </div>
-      </section>
+      </section>}
     </article>
   );
 }
