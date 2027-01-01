@@ -73,13 +73,9 @@ test('heroes ball flies to the goal and name wheel really spins', async ({ page 
   await page.goto('/worlds/games-city/heroes');
   await page.getByRole('button', { name: 'ب باء' }).click();
   await page.getByRole('button', { name: /ابدأ التسديد/ }).click();
-  const ball = page.getByTestId('heroes-ball');
-  await ball.scrollIntoViewIfNeeded();
-  const before = await ball.boundingBox();
-  await page.getByRole('button', { name: /مرمى يحمل/ }).first().click();
-  await page.waitForTimeout(350);
-  const during = await ball.boundingBox();
-  expect(before && during && Math.abs(during.y - before.y)).toBeGreaterThan(10);
+  await expect(page.getByTestId('heroes-3d-canvas')).toBeVisible();
+  await page.getByRole('button', { name: /سدّد نحو مرمى/ }).first().click();
+  await expect(page.getByTestId('heroes-3d')).toHaveAttribute('data-ball-state', 'flying');
 
   await page.goto('/worlds/games-city/name-wheel');
   await page.getByLabel(/أسماء الطلاب/).fill('أحمد\nبسمة\nتالا\nثائر');

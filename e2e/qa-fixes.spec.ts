@@ -16,9 +16,8 @@ test('heroes double click counts one shot', async ({ page }) => {
   await page.goto('/worlds/games-city/heroes');
   await page.getByRole('button', { name: 'ب باء' }).click();
   await page.getByRole('button', { name: /ابدأ التسديد/ }).click();
-  await page.locator('.heroes-arena button').first().dblclick();
-  await page.waitForTimeout(300);
-  await expect(page.locator('body')).toContainText('تبقّى 9 كرات');
+  await page.locator('[data-goal-key]').first().dblclick();
+  await expect(page.locator('body')).toContainText('تبقّى 9 كرات', { timeout: 9000 });
 });
 
 test('flags letters are shuffled and guide does not reveal the country', async ({ page }) => {

@@ -1,0 +1,605 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import * as THREE from 'three';
+
+// أبطال الحروف 3D — real Three.js scene, lazy-loaded with this component.
+// Mouse/touch drag from the ball aims the shot: horizontal drag steers,
+// upward drag adds height, drag length adds power. Ball flight is simulated
+// with gravity, spin, ground bounce, post deflection and net shake.
+
+export interface HeroGoal { form: string; key: string; correct: boolean }
+export type ShotResult = 'correct' | 'wrong' | 'miss';
+export interface Heroes3DHandle { shootAtGoal: (index: number) => void }
+
+const GOAL_X = [-4.3, 0, 4.3];
+const GOAL_Z = -6;
+const GOAL_W = 3.3;
+const GOAL_H = 2.25;
+const BALL_R = 0.34;
+const BALL_START = new THREE.Vector3(1.05, BALL_R, 4.7);
+const GRAVITY = 13.5;
+
+function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  draw(canvas.getContext('2d')!);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function signTexture(form: string) {
+  return canvasTexture(512, 220, (c) => {
+    c.fillStyle = '#fff8ea';
+    c.beginPath(); c.roundRect(6, 6, 500, 208, 42); c.fill();
+    c.strokeStyle = '#e8dcc3'; c.lineWidth = 6; c.stroke();
+    c.fillStyle = '#173a4d';
+    c.font = '900 128px "Segoe UI", Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(form, 256, 118);
+  });
+}
+
+function pitchTexture() {
+  return canvasTexture(1024, 1024, (c) => {
+    for (let i = 0; i < 10; i++) {
+      c.fillStyle = i % 2 ? '#3fae4a' : '#47bc52';
+      c.fillRect(0, i * 102.4, 1024, 102.4);
+    }
+    // subtle grass noise
+    for (let i = 0; i < 5000; i++) {
+      c.fillStyle = `rgba(${20 + Math.random() * 40},${120 + Math.random() * 70},40,0.25)`;
+      c.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 5);
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 7;
+    c.strokeRect(46, 46, 932, 932);
+    c.beginPath(); c.moveTo(46, 512); c.lineTo(978, 512); c.stroke();
+    c.beginPath(); c.arc(512, 512, 118, 0, Math.PI * 2); c.stroke();
+    c.strokeRect(262, 46, 500, 190);
+    c.strokeRect(382, 46, 260, 84);
+    c.beginPath(); c.arc(512, 236, 78, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  });
+}
+
+function ballTexture() {
+  return canvasTexture(512, 256, (c) => {
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, 512, 256);
+    const pent = (x: number, y: number, r: number, rot: number) => {
+      c.fillStyle = '#173a4d'; c.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = rot + (i * Math.PI * 2) / 5;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath(); c.fill();
+    };
+    const spots: [number, number][] = [[64, 64], [192, 40], [320, 70], [448, 44], [128, 150], [256, 128], [384, 156], [64, 224], [320, 220], [448, 200], [192, 214]];
+    spots.forEach(([x, y], i) => pent(x, y, 30, i * 0.7));
+    c.strokeStyle = 'rgba(23,58,77,0.35)'; c.lineWidth = 3;
+    spots.forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 64, y + 42); c.stroke(); });
+  });
+}
+
+function netTexture() {
+  const tex = canvasTexture(256, 256, (c) => {
+    c.clearRect(0, 0, 256, 256);
+    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 3;
+    for (let i = 0; i <= 256; i += 32) {
+      c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 256); c.stroke();
+      c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke();
+    }
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function jerseyTexture() {
+  return canvasTexture(256, 256, (c) => {
+    c.clearRect(0, 0, 256, 256);
+    c.fillStyle = '#ffffff';
+    c.font = '900 52px "Segoe UI", Tahoma, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('أبطال', 128, 96);
+    c.font = '900 96px "Segoe UI", Tahoma, sans-serif';
+    c.fillText('7', 128, 212);
+  });
+}
+
+const mat = (color: number, rough = 0.85) =>
+  new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
+
+function buildGoal(sign: THREE.Texture, net: THREE.Texture) {
+  const group = new THREE.Group();
+  const postMat = mat(0xffffff, 0.35);
+  const post = (x: number) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, GOAL_H, 14), postMat);
+    m.position.set(x, GOAL_H / 2, 0); m.castShadow = true; group.add(m);
+  };
+  post(-GOAL_W / 2); post(GOAL_W / 2);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, GOAL_W + 0.14, 14), postMat);
+  bar.rotation.z = Math.PI / 2; bar.position.y = GOAL_H; bar.castShadow = true; group.add(bar);
+
+  const netMat = new THREE.MeshBasicMaterial({
+    map: net, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.9,
+  });
+  const depth = 1.25;
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(GOAL_W, GOAL_H), netMat);
+  back.position.set(0, GOAL_H / 2, -depth); back.name = 'net-back'; group.add(back);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(GOAL_W, depth), netMat);
+  top.rotation.x = Math.PI / 2; top.position.set(0, GOAL_H, -depth / 2); group.add(top);
+  [-GOAL_W / 2, GOAL_W / 2].forEach((x) => {
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(depth, GOAL_H), netMat);
+    side.rotation.y = Math.PI / 2; side.position.set(x, GOAL_H / 2, -depth / 2); group.add(side);
+  });
+
+  const signMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(3.5, 1.5, 0.12),
+    [mat(0xe8dcc3), mat(0xe8dcc3), mat(0xe8dcc3), mat(0xe8dcc3),
+     new THREE.MeshBasicMaterial({ map: sign }), mat(0xe8dcc3)],
+  );
+  signMesh.position.set(0, GOAL_H + 0.95, 0.1);
+  signMesh.name = 'sign';
+  signMesh.castShadow = true;
+  group.add(signMesh);
+  return group;
+}
+
+function buildKid() {
+  const kid = new THREE.Group();
+  const skin = mat(0xc68642, 0.7);
+  const hair = mat(0x3b2314, 0.95);
+  // head + hair (seen from behind)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 28, 22), skin);
+  head.position.y = 2.28; head.castShadow = true; kid.add(head);
+  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.45, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.72), hair);
+  hairMesh.position.set(0, 2.34, 0.06); hairMesh.rotation.x = 0.5; hairMesh.castShadow = true; kid.add(hairMesh);
+  [-0.42, 0.42].forEach((x) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), skin);
+    ear.position.set(x, 2.24, 0); kid.add(ear);
+  });
+  // torso with orange jersey (back texture faces camera, +z)
+  const torso = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.46, 0.62, 8, 20),
+    mat(0xf5821f, 0.8),
+  );
+  torso.position.y = 1.42; torso.scale.set(1.08, 1, 0.78); torso.castShadow = true; kid.add(torso);
+  const backNumber = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.62, 0.62),
+    new THREE.MeshBasicMaterial({ map: jerseyTexture(), transparent: true }),
+  );
+  backNumber.position.set(0, 1.5, 0.375); kid.add(backNumber);
+  // arms
+  const armGeo = new THREE.CapsuleGeometry(0.13, 0.52, 6, 14);
+  const sleeveGeo = new THREE.CapsuleGeometry(0.17, 0.2, 6, 14);
+  [-1, 1].forEach((s) => {
+    const arm = new THREE.Group();
+    arm.position.set(s * 0.52, 1.78, 0);
+    const sleeve = new THREE.Mesh(sleeveGeo, mat(0xf5821f));
+    sleeve.position.y = -0.14; arm.add(sleeve);
+    const forearm = new THREE.Mesh(armGeo, skin);
+    forearm.position.y = -0.52; forearm.castShadow = true; arm.add(forearm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), skin);
+    hand.position.y = -0.88; arm.add(hand);
+    arm.rotation.z = s * 0.32;
+    arm.name = s < 0 ? 'arm-left' : 'arm-right';
+    kid.add(arm);
+  });
+  // shorts
+  const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.42, 20), mat(0xf4f7fa, 0.8));
+  shorts.position.y = 0.86; shorts.scale.z = 0.8; shorts.castShadow = true; kid.add(shorts);
+  // legs with hip pivots; right leg kicks
+  const legGeo = new THREE.CapsuleGeometry(0.15, 0.5, 6, 14);
+  const shoeGeo = new THREE.BoxGeometry(0.24, 0.15, 0.46);
+  const legs: THREE.Group[] = [];
+  [-0.24, 0.24].forEach((x, i) => {
+    const leg = new THREE.Group();
+    leg.position.set(x, 0.72, 0);
+    const shin = new THREE.Mesh(legGeo, skin);
+    shin.position.y = -0.34; shin.castShadow = true; leg.add(shin);
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.2, 14), mat(0xffffff));
+    sock.position.y = -0.58; leg.add(sock);
+    const shoe = new THREE.Mesh(shoeGeo, mat(0x173a4d, 0.5));
+    shoe.position.set(0, -0.72, -0.08); shoe.castShadow = true; leg.add(shoe);
+    leg.name = i === 0 ? 'leg-left' : 'leg-right';
+    legs.push(leg); kid.add(leg);
+  });
+  kid.position.set(-0.15, 0, 5.35);
+  kid.scale.setScalar(0.92);
+  return { kid, kickLeg: legs[1]!, armLeft: kid.getObjectByName('arm-left')!, armRight: kid.getObjectByName('arm-right')! };
+}
+
+interface SimState {
+  mode: 'ready' | 'aiming' | 'flying' | 'done';
+  vel: THREE.Vector3;
+  spin: THREE.Vector3;
+  flightTime: number;
+  resolved: boolean;
+  netShake: number;
+  netGoal: number;
+  kickTime: number;
+}
+
+export const Heroes3D = forwardRef<Heroes3DHandle, {
+  goals: HeroGoal[];
+  shotKey: number;
+  disabled: boolean;
+  calm: boolean;
+  ar: boolean;
+  onShot: (result: ShotResult) => void;
+}>(function Heroes3D({ goals, shotKey, disabled, calm, ar, onShot }, ref) {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const [power, setPower] = useState(0);
+  const [ballState, setBallState] = useState<'ready' | 'aiming' | 'flying' | 'done'>('ready');
+  const [lastResult, setLastResult] = useState<string>('');
+  const stateRef = useRef({ goals, disabled, calm, onShot });
+  stateRef.current = { goals, disabled, calm, onShot };
+  const apiRef = useRef<{ shoot: (vel: THREE.Vector3) => void; reset: () => void } | null>(null);
+  const signMeshesRef = useRef<THREE.Mesh[]>([]);
+
+  useImperativeHandle(ref, () => ({
+    shootAtGoal(index: number) {
+      // Accessibility path: compute a velocity that lands in that goal.
+      const target = new THREE.Vector3(GOAL_X[index]!, 1.05, GOAL_Z - 0.4);
+      const t = 0.95;
+      const vel = new THREE.Vector3(
+        (target.x - BALL_START.x) / t,
+        (target.y - BALL_START.y) / t + 0.5 * GRAVITY * t,
+        (target.z - BALL_START.z) / t,
+      );
+      apiRef.current?.shoot(vel);
+    },
+  }), []);
+
+  useEffect(() => { apiRef.current?.reset(); setLastResult(''); }, [shotKey]);
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.dataset.testid = 'heroes-3d-canvas';
+    renderer.domElement.style.touchAction = 'none';
+    renderer.domElement.style.cursor = 'grab';
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8fd8f2);
+    scene.fog = new THREE.Fog(0x8fd8f2, 26, 60);
+    const camera = new THREE.PerspectiveCamera(46, 16 / 10, 0.1, 120);
+    camera.position.set(0, 4.6, 11.6);
+    camera.lookAt(0, 1.15, -4);
+
+    scene.add(new THREE.HemisphereLight(0xcfefff, 0x3f8f3f, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff3d6, 2.4);
+    sun.position.set(9, 14, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
+    sun.shadow.camera.top = 14; sun.shadow.camera.bottom = -14;
+    scene.add(sun);
+    const sunBall = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 18),
+      new THREE.MeshBasicMaterial({ color: 0xffdf6b }));
+    sunBall.position.set(13, 10.5, -24); scene.add(sunBall);
+
+    // clouds
+    const cloudMat = mat(0xffffff, 1);
+    const clouds: THREE.Group[] = [];
+    [[-11, 8.6, -20], [-3, 9.8, -23], [6, 8.9, -21], [12, 10.6, -25]].forEach(([x, y, z]) => {
+      const cloud = new THREE.Group();
+      [[0, 0, 0, 1.15], [1.15, -0.12, 0, 0.85], [-1.1, -0.15, 0, 0.8], [0.4, 0.42, 0, 0.75]].forEach(([cx, cy, cz, r]) => {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), cloudMat);
+        puff.position.set(cx!, cy!, cz!); puff.scale.y = 0.62; cloud.add(puff);
+      });
+      cloud.position.set(x!, y!, z!);
+      clouds.push(cloud); scene.add(cloud);
+    });
+    // distant hills + trees
+    [[-16, -26, 9, 0x5dbb63], [15, -27, 11, 0x54b25e], [0, -30, 13, 0x66c46e]].forEach(([x, z, r, col]) => {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat(col as number, 1));
+      hill.position.set(x as number, -(r as number) * 0.72, z as number); scene.add(hill);
+    });
+    for (let i = 0; i < 9; i++) {
+      const x = -15 + i * 3.8 + (i % 2) * 1.2;
+      if (Math.abs(x) < 8.5) continue;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.1, 10), mat(0x7c4a21));
+      trunk.position.set(x, 0.55, -11.5); scene.add(trunk);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.05, 18, 14), mat(0x2e8b3a, 1));
+      crown.position.set(x, 1.9, -11.5); crown.castShadow = true; scene.add(crown);
+    }
+
+    const pitch = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 1 }),
+    );
+    pitch.rotation.x = -Math.PI / 2;
+    pitch.position.set(0, 0, -3);
+    pitch.receiveShadow = true;
+    scene.add(pitch);
+    // penalty spot
+    const spot = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), mat(0xffffff));
+    spot.rotation.x = -Math.PI / 2; spot.position.set(BALL_START.x, 0.012, BALL_START.z);
+    scene.add(spot);
+
+    const net = netTexture();
+    net.repeat.set(7, 5);
+    const goalGroups = GOAL_X.map((x, i) => {
+      const g = buildGoal(signTexture(stateRef.current.goals[i]?.form ?? ''), net);
+      g.position.set(x, 0, GOAL_Z);
+      scene.add(g);
+      return g;
+    });
+    signMeshesRef.current = goalGroups.map((g) => g.getObjectByName('sign') as THREE.Mesh);
+
+    const { kid, kickLeg, armLeft, armRight } = buildKid();
+    scene.add(kid);
+
+    const ball = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_R, 36, 26),
+      new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }),
+    );
+    ball.position.copy(BALL_START);
+    ball.castShadow = true;
+    scene.add(ball);
+
+    // predicted trajectory dots
+    const TRAJ_N = 26;
+    const trajGeo = new THREE.BufferGeometry();
+    trajGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAJ_N * 3), 3));
+    const traj = new THREE.Points(trajGeo, new THREE.PointsMaterial({
+      color: 0xffd23f, size: 0.17, transparent: true, opacity: 0.95, depthWrite: false,
+    }));
+    traj.visible = false;
+    scene.add(traj);
+
+    const sim: SimState = {
+      mode: 'ready', vel: new THREE.Vector3(), spin: new THREE.Vector3(),
+      flightTime: 0, resolved: false, netShake: 0, netGoal: -1, kickTime: -1,
+    };
+
+    const setMode = (m: SimState['mode']) => { sim.mode = m; setBallState(m); };
+    const reset = () => {
+      ball.position.copy(BALL_START);
+      ball.rotation.set(0, 0, 0);
+      sim.vel.set(0, 0, 0); sim.flightTime = 0; sim.resolved = false;
+      sim.netShake = 0; sim.kickTime = -1;
+      kickLeg.rotation.x = 0;
+      traj.visible = false;
+      setPower(0);
+      setMode('ready');
+    };
+    const resolve = (result: ShotResult) => {
+      if (sim.resolved) return;
+      sim.resolved = true;
+      setLastResult(result);
+      stateRef.current.onShot(result);
+    };
+    const shoot = (vel: THREE.Vector3) => {
+      if (sim.mode !== 'ready' && sim.mode !== 'aiming') return;
+      if (stateRef.current.disabled) return;
+      sim.vel.copy(vel);
+      sim.spin.set(-vel.length() * 0.55, vel.x * 0.35, vel.x * 0.22);
+      sim.flightTime = 0;
+      sim.kickTime = 0;
+      traj.visible = false;
+      setPower(0);
+      setMode('flying');
+    };
+    apiRef.current = { shoot, reset };
+
+    const aimVelocity = (dx: number, dy: number) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const nx = dx / rect.width;            // -1..1 across screen
+      const ny = -dy / rect.height;          // up is positive
+      const powerLen = Math.min(1, Math.hypot(dx, dy) / (rect.height * 0.55));
+      return {
+        powerLen,
+        vel: new THREE.Vector3(
+          nx * 15,
+          THREE.MathUtils.clamp(2.2 + ny * 10.5, 0.8, 9.2),
+          -(6.5 + powerLen * 8.5),
+        ),
+      };
+    };
+    const drawTrajectory = (vel: THREE.Vector3) => {
+      const pos = trajGeo.attributes.position as THREE.BufferAttribute;
+      const p = BALL_START.clone(); const v = vel.clone();
+      const dt = 0.055;
+      for (let i = 0; i < TRAJ_N; i++) {
+        pos.setXYZ(i, p.x, Math.max(p.y, BALL_R), p.z);
+        v.y -= GRAVITY * dt;
+        p.addScaledVector(v, dt);
+        if (p.z < GOAL_Z - 1) { for (let j = i + 1; j < TRAJ_N; j++) pos.setXYZ(j, p.x, Math.max(p.y, BALL_R), p.z); break; }
+      }
+      pos.needsUpdate = true;
+      traj.visible = true;
+    };
+
+    // pointer aiming: drag from anywhere on the lower scene / ball
+    let dragStart: { x: number; y: number } | null = null;
+    const el = renderer.domElement;
+    const onDown = (e: PointerEvent) => {
+      if (sim.mode !== 'ready' || stateRef.current.disabled) return;
+      const rect = el.getBoundingClientRect();
+      const ballScreen = BALL_START.clone().project(camera);
+      const bx = rect.left + ((ballScreen.x + 1) / 2) * rect.width;
+      const by = rect.top + ((1 - ballScreen.y) / 2) * rect.height;
+      if (Math.hypot(e.clientX - bx, e.clientY - by) > Math.max(130, rect.width * 0.22)) return;
+      dragStart = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture?.(e.pointerId);
+      el.style.cursor = 'grabbing';
+      setMode('aiming');
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!dragStart || sim.mode !== 'aiming') return;
+      const { vel, powerLen } = aimVelocity(e.clientX - dragStart.x, e.clientY - dragStart.y);
+      setPower(Math.round(powerLen * 100));
+      drawTrajectory(vel);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!dragStart) return;
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+      dragStart = null;
+      el.style.cursor = 'grab';
+      if (Math.hypot(dx, dy) < 24) { traj.visible = false; setPower(0); setMode('ready'); return; }
+      shoot(aimVelocity(dx, dy).vel);
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+
+    const resize = () => {
+      const w = mount.clientWidth || 800;
+      const h = Math.round(w * 0.62);
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(mount);
+
+    let raf = 0;
+    let last = performance.now();
+    let elapsed = 0;
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      elapsed += dt;
+      const calmNow = stateRef.current.calm;
+      if (!calmNow) clouds.forEach((c, i) => { c.position.x += dt * (0.14 + i * 0.03); if (c.position.x > 18) c.position.x = -18; });
+      // idle kid bounce + arm sway
+      if (sim.kickTime < 0 && !calmNow) {
+        kid.position.y = Math.abs(Math.sin(elapsed * 2.4)) * 0.045;
+        armLeft.rotation.x = Math.sin(elapsed * 2.4) * 0.14;
+        armRight.rotation.x = -Math.sin(elapsed * 2.4) * 0.14;
+      }
+      // kick animation
+      if (sim.kickTime >= 0) {
+        sim.kickTime += dt * (calmNow ? 2.4 : 1);
+        const t = sim.kickTime;
+        kickLeg.rotation.x = t < 0.16 ? -t * 4.4 : Math.max(0, 0.7 - (t - 0.16) * 2.6) * -1 + (t > 0.5 ? 0 : 0);
+        if (t < 0.16) kickLeg.rotation.x = t * 3.2;           // wind back
+        else if (t < 0.3) kickLeg.rotation.x = 0.51 - (t - 0.16) * 8.5; // swing through
+        else kickLeg.rotation.x = Math.max(-0.68 + (t - 0.3) * 2.2, 0) * (t < 0.62 ? 1 : 0);
+        if (t > 0.75) { kickLeg.rotation.x = 0; sim.kickTime = -1; }
+      }
+      // net shake decay
+      if (sim.netShake > 0) {
+        sim.netShake = Math.max(0, sim.netShake - dt * 1.6);
+        const g = goalGroups[sim.netGoal];
+        const back = g?.getObjectByName('net-back');
+        if (back) back.position.z = -1.25 - Math.sin(elapsed * 34) * 0.16 * sim.netShake;
+      }
+      if (sim.mode === 'flying') {
+        const subSteps = Math.max(1, Math.ceil(dt / 0.016));
+        const sdt = dt / subSteps;
+        for (let stepI = 0; stepI < subSteps && sim.mode === 'flying'; stepI++) {
+        sim.flightTime += sdt;
+        const prevZ = ball.position.z;
+        sim.vel.y -= GRAVITY * sdt;
+        ball.position.addScaledVector(sim.vel, sdt);
+        ball.rotation.x += sim.spin.x * sdt;
+        ball.rotation.y += sim.spin.y * sdt;
+        ball.rotation.z += sim.spin.z * sdt;
+        // ground bounce + roll
+        if (ball.position.y < BALL_R) {
+          ball.position.y = BALL_R;
+          if (Math.abs(sim.vel.y) > 1.1) { sim.vel.y = -sim.vel.y * 0.55; }
+          else sim.vel.y = 0;
+          sim.vel.x *= 0.82; sim.vel.z *= 0.82;
+          sim.spin.multiplyScalar(0.8);
+        }
+        // goal plane crossing
+        if (!sim.resolved && prevZ > GOAL_Z && ball.position.z <= GOAL_Z) {
+          const gi = GOAL_X.findIndex((gx) => Math.abs(ball.position.x - gx) < GOAL_W / 2);
+          const postHit = GOAL_X.some((gx) =>
+            Math.abs(Math.abs(ball.position.x - gx) - GOAL_W / 2) < BALL_R + 0.05 && ball.position.y < GOAL_H + BALL_R)
+            || (gi >= 0 && Math.abs(ball.position.y - GOAL_H) < BALL_R + 0.05);
+          if (postHit && gi < 0) {
+            sim.vel.z = Math.abs(sim.vel.z) * 0.45;
+            sim.vel.x += (ball.position.x > 0 ? 1.6 : -1.6);
+            ball.position.z = GOAL_Z + BALL_R;
+          } else if (gi >= 0 && ball.position.y < GOAL_H) {
+            sim.netGoal = gi; sim.netShake = 1;
+            sim.vel.multiplyScalar(0.16); sim.vel.z = -1.4;
+            resolve(stateRef.current.goals[gi]?.correct ? 'correct' : 'wrong');
+          }
+        }
+        const speed = sim.vel.length();
+        if (!sim.resolved && (sim.flightTime > 3.6 || ball.position.z < -11 ||
+            (sim.flightTime > 1.4 && speed < 0.7 && ball.position.y <= BALL_R + 0.01))) {
+          resolve('miss');
+        }
+        if (sim.resolved && (sim.flightTime > 4.4 || speed < 0.25)) setMode('done');
+              }
+      }
+      renderer.render(scene, camera);
+    };
+    raf = requestAnimationFrame(step);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+        const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(m)) m.forEach((x) => x.dispose());
+        else m?.dispose?.();
+      });
+      renderer.dispose();
+      mount.removeChild(renderer.domElement);
+      apiRef.current = null;
+    };
+    // Scene is built once; goals/disabled/calm flow through stateRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update sign textures when the three forms change.
+  const goalsKey = goals.map((g) => g.form).join('|');
+  useEffect(() => {
+    goals.forEach((goal, i) => {
+      const mesh = signMeshesRef.current[i];
+      if (!mesh) return;
+      const materials = mesh.material as THREE.MeshStandardMaterial[];
+      const front = materials[4]!;
+      front.map?.dispose();
+      front.map = signTexture(goal.form);
+      front.needsUpdate = true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalsKey]);
+
+  return (
+    <div className="heroes3d-wrap">
+      <div ref={mountRef} className="heroes3d-stage" data-testid="heroes-3d"
+        data-ball-state={ballState} data-last-result={lastResult}
+        role="img"
+        aria-label={ar
+          ? 'ملعب ثلاثي الأبعاد: اسحب من الكرة بالماوس أو إصبعك لتحديد اتجاه الشوطة وقوتها نحو المرمى الذي يحمل شكل الحرف المطلوب'
+          : '3D-Fußballplatz: Ziehe vom Ball aus, um Richtung und Kraft des Schusses zu bestimmen'} />
+      <div className="heroes3d-power" aria-hidden="true">
+        <span>{ar ? 'القوة' : 'Kraft'}</span>
+        <div className="heroes3d-power-track">
+          <div className="heroes3d-power-fill" data-testid="heroes-power"
+            style={{ width: `${power}%` }} />
+        </div>
+        <strong>{power}%</strong>
+      </div>
+      <p className="heroes3d-hint">
+        {ar
+          ? '🖱️ اسحب من الكرة نحو المرمى الصحيح ثم أفلت: اتجاه السحب يوجّه الكرة وطوله يحدد القوة والارتفاع.'
+          : '🖱️ Ziehe vom Ball zum richtigen Tor und lasse los: Richtung steuert, Länge gibt Kraft und Höhe.'}
+      </p>
+    </div>
+  );
+});

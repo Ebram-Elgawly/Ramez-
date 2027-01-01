@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { letters } from '../data/letters';
@@ -9,6 +9,10 @@ import {
 import { ActivityShell, useProgress } from '../learning/engine';
 import { AnimatedCatchGame } from '../components/AnimatedCatchGame';
 import { HunterPortraitSvg } from '../components/HunterCharacters';
+import type { Heroes3DHandle, ShotResult } from '../components/Heroes3D';
+
+// Three.js loads only when the heroes game opens.
+const Heroes3D = lazy(() => import('../components/Heroes3D').then((m) => ({ default: m.Heroes3D })));
 
 // Legacy parity batch 2: the remaining «حروفي» activities as one discoverable
 // page, linked from Words/Games/Adults. Arabic first with visible German
@@ -130,7 +134,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   only?: string; embedded?: boolean; animalLetter?: string | undefined; lockAnimal?: boolean | undefined;
 } = {}) {
   const show = (id: string) => !only || only === id;
-  const { locale } = useApp();
+  const { locale, reducedMotion } = useApp();
   const [searchParams] = useSearchParams();
   const ar = locale === 'ar';
   const { progress, record } = useProgress();
@@ -190,12 +194,10 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [shot, setShot] = useState(0);
   const [goals, setGoals] = useState(0);
   const [heroMsg, setHeroMsg] = useState('');
-  const [ballPos, setBallPos] = useState<{ x: number; y: number }>({ x: 50, y: 92 });
   const [hitGoal, setHitGoal] = useState<string | null>(null);
   const [heroLocked, setHeroLocked] = useState(false);
   const [heroPhase, setHeroPhase] = useState<'choose' | 'confirm' | 'play'>('choose');
-  const [dragBall, setDragBall] = useState(false);
-  const heroesRef = useRef<HTMLDivElement | null>(null);
+  const heroes3dRef = useRef<Heroes3DHandle | null>(null);
   const heroTargetForm = heroLetter.forms[shot % 4]!;
   const heroGoals = useMemo(() => {
     const others = letters.filter((l) => l.id !== heroLetter.id).slice(shot % 20, (shot % 20) + 2);
@@ -203,6 +205,25 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       .map((form, i) => ({ form, key: `${i}-${form}`, correct: i === 0 }))
       .sort((a, b) => ((a.key.charCodeAt(0) * 5 + shot) % 7) - ((b.key.charCodeAt(0) * 5 + shot) % 7));
   }, [heroLetter, heroTargetForm, shot]);
+
+  const handleHeroShot = (result: ShotResult) => {
+    if (heroLocked || shot >= 10) return;
+    setHeroLocked(true);
+    const nextShot = shot + 1;
+    const nextGoals = goals + (result === 'correct' ? 1 : 0);
+    if (result === 'correct') {
+      setGoals(nextGoals);
+      setHeroMsg(ar ? 'هَدَفٌ رَائِعٌ! أَصَبْتَ شَكْلَ الْحَرْفِ ⚽⭐' : 'Tolles Tor! Richtige Form ⚽⭐');
+      if (!reducedMotion) void import('canvas-confetti').then((m) =>
+        m.default({ particleCount: 70, spread: 75, origin: { y: 0.55 } })).catch(() => undefined);
+    } else if (result === 'wrong') {
+      setHeroMsg(ar ? `لَيْسَ هٰذَا الْمَرْمَى! اِبْحَثْ عَنْ شَكْلِ حَرْفِ ${heroLetter.nameAr}` : `Nicht dieses Tor! Suche die Form von ${heroLetter.nameDe}.`);
+    } else {
+      setHeroMsg(ar ? 'أَخْطَأَتِ الْكُرَةُ الْمَرْمَى! حَاوِلْ بِقُوَّةٍ وَاتِّجَاهٍ مُخْتَلِفَيْنِ' : 'Vorbei! Versuche andere Kraft und Richtung.');
+    }
+    if (nextShot === 10) record(`legacy-heroes-${heroLetter.glyph}`, nextGoals >= 7);
+    window.setTimeout(() => { setShot(nextShot); setHitGoal(null); setHeroLocked(false); }, reducedMotion ? 700 : 1700);
+  };
 
   // Name wheel (session only)
   const [namesText, setNamesText] = useState('');
@@ -496,7 +517,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           <p>{ar ? `اسحب الكرة إلى المرمى الذي يحمل شكل حرف ${heroLetter.nameAr}.` : `Ziehe den Ball in das Tor mit der Form von ${heroLetter.nameDe}.`}</p>
           <div className="sound-row" style={{ justifyContent: 'center' }}>
             <button type="button" className="catch-start-button"
-              onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setBallPos({ x: 50, y: 92 }); setHeroPhase('play'); }}>
+              onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setHeroPhase('play'); }}>
               {ar ? 'ابدأ التسديد' : 'Schießen starten · ابدأ التسديد'}
             </button>
             <button type="button" className="button button--quiet" onClick={() => setHeroPhase('choose')}>
@@ -512,61 +533,25 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           <span key={i} data-on={i < goals} />)}</span>
       </p>
       <p className="word-prompt" lang="ar" dir="rtl">{heroTargetForm}</p>
-      <div className="heroes-arena heroes-stadium" ref={heroesRef}>
-      <svg className="heroes-child" viewBox="0 0 100 120" aria-hidden="true">
-        <circle cx="50" cy="24" r="17" fill="#8d5524" />
-        <path d="M33 22 Q50 2 67 22 L67 14 Q50 0 33 14Z" fill="#1f2937" />
-        <path d="M28 48 Q50 38 72 48 L76 84 L24 84Z" fill="#f97316" />
-        <text x="50" y="70" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">بسمة</text>
-        <path d="M30 84 L26 114 M70 84 L74 114" stroke="#1e3a8a" strokeWidth="11" strokeLinecap="round" />
-      </svg>
-      <span className="heroes-ball" data-testid="heroes-ball" role="button" tabIndex={0}
-        aria-label={dual('كرة: اسحبها إلى المرمى الصحيح أو اضغط مرمى', 'Ball: Ziehe ihn ins richtige Tor oder tippe ein Tor an')}
-        style={{ left: `${ballPos.x}%`, top: `${ballPos.y}%` }}
-        onPointerDown={(e) => { if (!heroLocked && shot < 10) { setDragBall(true); (e.target as Element).setPointerCapture?.(e.pointerId); } }}
-        onPointerMove={(e) => {
-          if (!dragBall) return;
-          const arena = heroesRef.current?.getBoundingClientRect();
-          if (arena) setBallPos({
-            x: Math.min(96, Math.max(4, ((e.clientX - arena.left) / arena.width) * 100)),
-            y: Math.min(96, Math.max(4, ((e.clientY - arena.top) / arena.height) * 100)),
-          });
-        }}
-        onPointerUp={(e) => {
-          if (!dragBall) return;
-          setDragBall(false);
-          const goalsEls = heroesRef.current?.querySelectorAll<HTMLButtonElement>('[data-goal-key]');
-          let best: HTMLButtonElement | null = null; let bestDist = Infinity;
-          goalsEls?.forEach((el) => {
-            const r = el.getBoundingClientRect();
-            const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-            if (d < bestDist) { bestDist = d; best = el; }
-          });
-          if (best && bestDist < 170) (best as HTMLButtonElement).click();
-          else setBallPos({ x: 50, y: 92 });
-        }}>⚽</span>
-      <div className="word-grid" role="group" aria-label={dual('مرامٍ تحمل أشكال الحروف', 'Tore mit Buchstabenformen')}>
-        {heroGoals.map((goal) => <button key={goal.key} type="button" disabled={shot >= 10 || heroLocked}
-          data-goal-key={goal.key}
-          className={`word-card legacy-select heroes-goal-card${hitGoal === goal.key ? ' heroes-goal-hit' : ''}`}
-          aria-label={`${dual('مرمى يحمل', 'Tor mit')} ${goal.form}`} onClick={(e) => {
-            const arena = heroesRef.current?.getBoundingClientRect();
-            const rect = e.currentTarget.getBoundingClientRect();
-            if (arena) setBallPos({ x: ((rect.left + rect.width / 2 - arena.left) / arena.width) * 100,
-              y: ((rect.top + rect.height / 2 - arena.top) / arena.height) * 100 });
-            setHitGoal(goal.key); setHeroLocked(true);
-            window.setTimeout(() => { setBallPos({ x: 50, y: 92 }); setHitGoal(null); setHeroLocked(false); }, 900);
-            const nextShot = shot + 1;
-            if (goal.correct) { setGoals(goals + 1); setHeroMsg(ar ? 'هدف رائع! أصبت شكل الحرف ⚽⭐' : 'Tolles Tor! Richtige Form ⚽⭐'); }
-            else setHeroMsg(ar ? `ليس هذا المرمى! ابحث عن شكل حرف ${heroLetter.nameAr}` : `Nicht dieses Tor! Suche die Form von ${heroLetter.nameDe}.`);
-            setShot(nextShot);
-            if (nextShot === 10) record(`legacy-heroes-${heroLetter.glyph}`, goals + (goal.correct ? 1 : 0) >= 7);
-          }}><span aria-hidden="true">🥅</span><strong lang="ar" dir="rtl">{goal.form}</strong></button>)}
+      <div className="heroes-arena heroes-stadium">
+        <Suspense fallback={<p className="heroes3d-loading">{dual('جارٍ تجهيز الملعب ثلاثي الأبعاد…', '3D-Platz wird geladen…')}</p>}>
+          <Heroes3D ref={heroes3dRef} goals={heroGoals} shotKey={shot}
+            disabled={heroLocked || shot >= 10} calm={reducedMotion} ar={ar}
+            onShot={handleHeroShot} />
+        </Suspense>
+        <div className="word-grid heroes-goal-buttons" role="group" aria-label={dual('مرامٍ تحمل أشكال الحروف: صوّب بالسحب أو اضغط مرمى', 'Tore mit Buchstabenformen: ziehen oder Tor antippen')}>
+          {heroGoals.map((goal, i) => <button key={goal.key} type="button" disabled={shot >= 10 || heroLocked}
+            data-goal-key={goal.key}
+            className={`word-card legacy-select heroes-goal-card${hitGoal === goal.key ? ' heroes-goal-hit' : ''}`}
+            aria-label={`${dual('سدّد نحو مرمى يحمل', 'Schieße auf das Tor mit')} ${goal.form}`}
+            onClick={() => { setHitGoal(goal.key); heroes3dRef.current?.shootAtGoal(i); }}>
+            <span aria-hidden="true">🥅</span><strong lang="ar" dir="rtl">{goal.form}</strong>
+          </button>)}
+        </div>
       </div>
-      </div>
-      {shot >= 10 && <p><strong>{dual(`انتهت اللعبة: ${goals} أهداف من 10`, `Spiel beendet: ${goals} Tore von 10`)}</strong></p>}
+      {shot >= 10 && <p><strong>{dual(`انتهت اللعبة: ${goals} أهداف من 10 ⭐ ${'⭐'.repeat(Math.min(goals, 10))}`, `Spiel beendet: ${goals} Tore von 10`)}</strong></p>}
       <div className="sound-row">
-        <button type="button" className="button button--quiet" onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setBallPos({ x: 50, y: 92 }); }}>{dual('العب من جديد', 'Noch einmal spielen')}</button>
+        <button type="button" className="button button--quiet" onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); }}>{dual('العب من جديد', 'Noch einmal spielen')}</button>
         <button type="button" className="button button--quiet" onClick={() => setHeroPhase('choose')}>{dual('اختر حرفًا آخر', 'Anderen Buchstaben wählen')}</button>
       </div>
       </>}
