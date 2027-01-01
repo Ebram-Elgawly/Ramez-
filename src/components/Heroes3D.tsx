@@ -715,7 +715,7 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
     let elapsed = 0;
     const step = (now: number) => {
       raf = requestAnimationFrame(step);
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
       if (document.hidden) return;
       elapsed += dt;
