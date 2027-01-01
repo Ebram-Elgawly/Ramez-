@@ -19,7 +19,7 @@ const COLORS: [string, string][] = [
   ['#22c55e', '#dcfce7'], ['#f97316', '#ffedd5'],
 ];
 const DISTRACTORS = ['ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ر', 'س', 'ش', 'ص', 'ع', 'ف', 'ق', 'ك', 'ل', 'م', 'ن'];
-const PRAISE_AR = ['أَحْسَنْتَ يَا بَطَل! ⭐', 'رَائِع! هٰذَا شَكْلٌ صَحِيح! 🎉', 'بْرَافُو! أَصَبْتَ الطَّائِر! 💖', 'مُمْتَاز! وَاصِلِ الصَّيْد! 🌟'];
+const PRAISE_AR = ['أَحْسَنْتَ! اِصْطَدْتَ طَائِرًا ⭐', 'رَائِع! هٰذَا شَكْلٌ صَحِيح! 🎉', 'بْرَافُو! أَصَبْتَ الطَّائِر! 💖', 'مُمْتَاز! وَاصِلِ الصَّيْد! 🌟'];
 const PRAISE_DE = ['Gut gemacht! ⭐', 'Toll, richtige Form! 🎉', 'Bravo, getroffen! 💖', 'Super, weiter so! 🌟'];
 
 let uid = 1;
@@ -27,6 +27,7 @@ let audioCtx: AudioContext | null = null;
 function tone(freq: number, delay: number, dur: number, type: OscillatorType = 'sine', gain = 0.12) {
   try {
     audioCtx ??= new AudioContext();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
     const t = audioCtx.currentTime + delay;
     const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
     osc.type = type; osc.frequency.setValueAtTime(freq, t);
@@ -157,6 +158,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   const [caught, setCaught] = useState(0);
   const [msg, setMsg] = useState('');
   const [paused, setPaused] = useState(false);
+  const [started, setStarted] = useState(false);
   const [calm, setCalm] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [arrow, setArrow] = useState<{ sx: number; sy: number; x: number; y: number; key: number } | null>(null);
@@ -172,12 +174,12 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   const done = caught >= 10;
 
   const reset = useCallback(() => {
-    setBirds(flock(game)); setCaught(0); setMsg(''); setArrow(null); setBursts([]); setCombo(0);
+    setBirds(flock(game)); setCaught(0); setMsg(''); setArrow(null); setBursts([]); setCombo(0); setStarted(false);
   }, [game]);
   useEffect(() => { reset(); }, [reset]);
 
   const shoot = (bird: FlyBird, el: HTMLButtonElement) => {
-    if (done) return;
+    if (done || paused || !started) return;
     const scene = sceneRef.current?.getBoundingClientRect();
     const rect = el.getBoundingClientRect();
     const x = scene ? ((rect.left + rect.width / 2 - scene.left) / scene.width) * 100 : 60;
@@ -198,7 +200,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
         ? ((hunter.top + hunter.height * BOW_POINT.y - scene.top) / scene.height) * 100 : 76;
     if (sound) sfx.shoot();
     setArrow({ sx, sy, x, y, key: Date.now() });
-    window.setTimeout(() => setArrow(null), 520);
+    window.setTimeout(() => setArrow(null), 950);
     if (bird.correct) {
       if (sound) sfx.hit();
       setCombo((c) => c + 1); setHitFlash(Date.now());
@@ -239,7 +241,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
       setShakeId(bird.id);
       window.setTimeout(() => setShakeId(null), 600);
       setMsg(ar
-        ? `هٰذَا الطَّائِرُ يَحْمِلُ حَرْفًا آخَرَ، دَوِّرْ عَلَى ${game.letterNameAr} · Dieser Vogel trägt einen anderen Buchstaben.`
+        ? `لَيْسَ هٰذَا! اِبْحَثْ عَنْ حَرْفِ ${game.letterNameAr} · Das ist er nicht! Suche ${game.letterNameDe}.`
         : `Dieser Vogel trägt einen anderen Buchstaben. Suche ${game.letterNameDe}. · دَوِّرْ عَلَى ${game.letterNameAr}`);
     }
   };
@@ -252,7 +254,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
         </p>
         <div className="catch-tools">
           <span className="catch-speed" role="group" aria-label={ar ? 'سرعة الطيور' : 'Vogelgeschwindigkeit'}>
-            {([['slow', '🐢 بَطِيء'], ['normal', '🐦 عَادِي'], ['fast', '🚀 سَرِيع']] as const).map(([v, label]) => (
+            {([['slow', ar ? '🐢 بَطِيء' : '🐢 Langsam'], ['normal', ar ? '🐦 عَادِي' : '🐦 Normal'], ['fast', ar ? '🚀 سَرِيع' : '🚀 Schnell']] as const).map(([v, label]) => (
               <button key={v} type="button" data-testid={`catch-speed-${v}`} aria-pressed={speed === v}
                 onClick={() => setSpeed(v)}>{label}</button>
             ))}
@@ -273,7 +275,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
       </div>
       <p className="catch-combo" aria-live="polite">{combo >= 2 ? `🔥 ${ar ? 'سِلْسِلَةُ إِصَابَاتٍ' : 'Treffer-Serie'} ×${combo}` : ''}</p>
       <div ref={sceneRef} dir="ltr" data-testid="catch-scene"
-        className={`catch-scene${paused ? ' is-paused' : ''}${calm ? ' is-calm' : ''}${hitFlash && Date.now() - hitFlash < 400 ? ' is-hit' : ''}`}
+        className={`catch-scene${paused || !started ? ' is-paused' : ''}${calm ? ' is-calm' : ''}${hitFlash && Date.now() - hitFlash < 400 ? ' is-hit' : ''}`}
         role="group" aria-label={ar ? `مشهد صيد ${game.animalAr}: طيور تطير تحمل أشكال الحروف` : `Fang-Szene: fliegende Vögel mit Buchstabenformen`}>
         <div className="catch-sun" aria-hidden="true" />
         <div className="catch-cloud catch-cloud--1" aria-hidden="true" />
@@ -289,6 +291,25 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
             ? `اِصْطَدِ الطُّيُورَ الَّتِي تَحْمِلُ أَشْكَالَ حَرْفِ ${game.letterNameAr}! · Fange die Vögel mit ${game.letterNameDe}!`
             : `Fange die Vögel mit den Formen von ${game.letterNameDe}! · اِصْطَدْ أَشْكَالَ ${game.letterNameAr}!`)}
         </div>
+        <div className="catch-hud" aria-hidden="true">
+          <span lang="ar" dir="rtl">اِصْطَدْ حَرْفَ {game.letterNameAr}</span> · {caught} / 10
+          <span className="catch-dots">{Array.from({ length: 10 }, (_, i) =>
+            <span key={i} data-on={i < caught} />)}</span>
+        </div>
+        {!started && (
+          <div className="catch-start-overlay">
+            <div className="catch-start-card" role="dialog" aria-label={ar ? 'بداية المغامرة' : 'Start des Abenteuers'}>
+              <div className="catch-start-emoji" aria-hidden="true">{game.emoji}</div>
+              <h3 lang="ar" dir="rtl">{game.animalAr} وَصَيْدُ الْحُرُوف</h3>
+              <p lang="ar" dir="rtl">سَاعِدْ {game.animalAr} فِي اصْطِيَادِ ١٠ طُيُورٍ تَحْمِلُ أَشْكَالَ حَرْفِ {game.letterNameAr} الْمُخْتَلِفَةَ!</p>
+              <p lang="de" dir="ltr">Hilf {game.animalDe}, 10 Vögel mit den Formen von {game.letterNameDe} zu fangen!</p>
+              <button type="button" className="catch-start-button" data-testid="catch-start"
+                onClick={() => setStarted(true)}>
+                {ar ? 'اِبْدَأِ الْمُغَامَرَةَ' : 'Abenteuer starten · اِبْدَأِ الْمُغَامَرَةَ'}
+              </button>
+            </div>
+          </div>
+        )}
         <div ref={hunterRef} className="catch-hunter" aria-hidden="true">
           <HunterSvg letter={game.letter} emoji={game.emoji} />
         </div>
@@ -302,8 +323,9 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
           <button key={bird.id} type="button" data-testid="catch-bird" data-correct={bird.correct}
             className={`catch-bird${shakeId === bird.id ? ' is-shaking' : ''}`}
             style={calm
-              ? { left: `${24 + (i % 4) * 19}%`, top: `${10 + Math.floor(i / 4) * 34}%`, width: bird.size }
+              ? { left: `${24 + (i % 4) * 19}%`, top: `${24 + Math.floor(i / 4) * 30}%`, width: bird.size }
               : { top: `${bird.lane}%`, width: bird.size, animationDuration: `${bird.duration * speedFactor}s`, animationDelay: `${bird.delay}s` }}
+            disabled={paused || !started}
             aria-label={`${ar ? 'طائر يحمل' : 'Vogel mit'} ${bird.form}`}
             onClick={(e) => shoot(bird, e.currentTarget)}>
             <BirdSvg bird={bird} />

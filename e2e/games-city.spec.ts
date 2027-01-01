@@ -14,10 +14,10 @@ test('games city index: every game is its own folder route, crocodile first', as
   await page.goto('/');
   await page.getByRole('link', { name: 'مدينة الألعاب' }).first().click();
   await expect(page).toHaveURL(/\/worlds\/games-city$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('مدينة الألعاب');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('هَيَّا نَلْعَب');
 
   // 15 folder cards, each linking to its own /worlds/games-city/<slug> route.
-  const playLinks = page.getByRole('link', { name: /^العب الآن:/ });
+  const playLinks = page.getByTestId('game-folder-card');
   await expect(playLinks).toHaveCount(FOLDERS.length);
   const hrefs = await playLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
   expect(hrefs).toEqual(FOLDERS.map((slug) => `/worlds/games-city/${slug}`));
@@ -27,7 +27,7 @@ test('games city index: every game is its own folder route, crocodile first', as
   }
 
   // Crocodile folder: only that game, back link to the city, no other games.
-  await page.getByRole('link', { name: 'العب الآن: التمساح وصيد الحروف' }).click();
+  await page.getByTestId('game-folder-card').first().click();
   await expect(page).toHaveURL(/\/worlds\/games-city\/crocodile$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('التمساح وصيد الحروف');
   await expect(page.getByText(/ساعد التمساح في اصطياد 10 طيور تحمل أشكال حرف التاء/)).toBeVisible();
@@ -67,6 +67,7 @@ test('games city and a game folder have no serious axe violations', async ({ pag
   let results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await page.goto('/worlds/games-city/crocodile');
+  await page.getByTestId('catch-start').click();
   await page.getByTestId('catch-scene').scrollIntoViewIfNeeded();
   results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);

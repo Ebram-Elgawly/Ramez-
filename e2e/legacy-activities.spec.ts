@@ -18,7 +18,7 @@ test('legacy activities: word search, build, guesser, animal catch, heroes, whee
   await expect(page.getByText(/كتبتها صح/)).toBeVisible();
 
   // Words from my letters shows بَيْت when ب ي ت selected (preselected ا ب ت ث ج ح + add ي).
-  await page.getByRole('button', { name: 'ي ياء' }).click();
+  await page.getByRole('group', { name: /اختر الحروف المتعلمة/ }).getByRole('button', { name: 'ي ياء' }).click();
   await expect(page.getByText('بَيْت', { exact: true }).first()).toBeVisible();
 
   // Animal catch: click birds until progress text present; at least page works.

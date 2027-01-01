@@ -114,7 +114,8 @@ test('language icon does not overlap label in RTL or LTR', async ({ page }) => {
 
 
 test('internal navigation starts at top and back/forward restore scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Desktop: the header nav (with العوالم) is visible; mobile uses the tab bar.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await page.getByRole('link', { name: 'العوالم' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
