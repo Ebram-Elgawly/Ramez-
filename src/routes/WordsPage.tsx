@@ -96,6 +96,7 @@ export function WordsPage() {
       </div>
     </header>
 
+    <p><Link className="button button--primary" to="/worlds/legacy-activities">{ar ? 'بحث الكلمات وكلمات من حروفي وتكوين كلمة · Wörtersuche' : 'حروفي: Wörtersuche und Wort bilden'}</Link></p>
     <div className="level-switch" role="group" aria-label={ar ? 'اختر مستوى التعلم' : 'Lernweg wählen'}>
       {levels.map((l) => <button key={l.id} type="button" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>
         {l.name[locale]}<small>{l.age[locale]}</small></button>)}
