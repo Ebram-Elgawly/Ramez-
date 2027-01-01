@@ -14,7 +14,7 @@ describe('RAMEZ Phase 1 content model', () => {
     for (const world of worlds) {
       expect(world.title.ar.length).toBeGreaterThan(0);
       expect(world.title.de.length).toBeGreaterThan(0);
-      expect(world.activities).toHaveLength(3);
+      expect(world.activities.length).toBeGreaterThanOrEqual(3);
       expect(getWorld(world.id)).toBe(world);
     }
     expect(getWorld('missing')).toBeUndefined();

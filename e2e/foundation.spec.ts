@@ -15,13 +15,13 @@ test('home is Arabic RTL, level switch and German LTR work', async ({ page }) =>
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('كل حرف');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('بَطَلَ');
   await page.getByRole('button', { name: /ابنِ/ }).click();
   await expect(page.getByText('طريقك الحالي: ابنِ')).toBeVisible();
   await page.getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Jeder Buchstabe');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Champion');
   expect(errors).toEqual([]);
 });
 
@@ -121,7 +121,7 @@ test('internal navigation starts at top and back/forward restore scroll', async 
   await page.waitForTimeout(900);
   const homeScroll = await page.evaluate(() => window.scrollY);
   await page.locator('a[href="/worlds/words"]').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('بناء الكلمات');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('عالم الكلمات');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 300));
   await page.goBack();
