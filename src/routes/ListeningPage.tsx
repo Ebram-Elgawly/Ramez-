@@ -25,6 +25,8 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
   const dictItem = dictationItems.find((d) => d.level === dictLevel && d.index === dictIndex)!;
   const [writings, setWritings] = useState(['', '', '']);
   const [revealed, setRevealed] = useState(false);
+  const [dictMsg, setDictMsg] = useState('');
+  const [dictChecked, setDictChecked] = useState('');
   const dictDone = progress.completed.filter((c) => c.startsWith('dictation-')).length;
 
   // Weekend story builder
@@ -49,14 +51,21 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
   ];
 
   function checkDictation() {
-    setRevealed(true);
+    if (writings.every((w) => !w.trim())) {
+      setDictMsg(ar ? 'اكتبوا الجملة أولًا، ثم تحققوا.' : 'Schreibt zuerst den Satz, dann prüft.');
+      return;
+    }
+    setDictMsg(''); setRevealed(true);
+    const signature = `${dictItem.level}-${dictItem.index}:${writings.join('|')}`;
+    if (signature === dictChecked) return;
+    setDictChecked(signature);
     const anyCorrect = writings.some((w) => normalize(w) === normalize(dictItem.sentenceAr));
     record(`dictation-${dictItem.level}-${dictItem.index}`, anyCorrect);
   }
   function nextDictation() {
     setDictIndex(dictIndex >= 30 ? 1 : dictIndex + 1);
     setWritings(['', '', '']);
-    setRevealed(false);
+    setRevealed(false); setDictMsg(''); setDictChecked('');
   }
   const optionSelect = (
     label: string, value: IntroOption, options: IntroOption[], set: (o: IntroOption) => void,
@@ -100,12 +109,12 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
         <div className="sound-row" role="group" aria-label={ar ? 'مستوى التحدي' : 'Schwierigkeitsstufe'}>
           {(['easy', 'medium', 'hard'] as const).map((level) => (
             <button key={level} type="button" className="button button--quiet" aria-pressed={dictLevel === level}
-              onClick={() => { setDictLevel(level); setDictIndex(1); setRevealed(false); setWritings(['', '', '']); }}>
+              onClick={() => { setDictLevel(level); setDictIndex(1); setRevealed(false); setWritings(['', '', '']); setDictMsg(''); setDictChecked(''); }}>
               {level === 'easy' ? (ar ? 'سهل' : 'Leicht') : level === 'medium' ? (ar ? 'متوسط' : 'Mittel') : (ar ? 'صعب' : 'Schwer')}
             </button>
           ))}
           <label>{ar ? 'الجملة' : 'Satz'}
-            <select value={dictIndex} onChange={(e) => { setDictIndex(Number(e.target.value)); setRevealed(false); setWritings(['', '', '']); }}>
+            <select value={dictIndex} onChange={(e) => { setDictIndex(Number(e.target.value)); setRevealed(false); setWritings(['', '', '']); setDictMsg(''); setDictChecked(''); }}>
               {Array.from({ length: 30 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} / 30</option>)}
             </select>
           </label>
@@ -129,6 +138,7 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
             {ar ? 'الجملة التالية ←' : 'Nächster Satz →'}
           </button>
         </div>
+        {dictMsg && <p aria-live="polite">{dictMsg}</p>}
         {revealed && (
           <div className="activity__feedback" aria-live="polite">
             <p lang="ar" dir="rtl" className="story-line">{dictItem.sentenceAr}</p>
@@ -178,7 +188,7 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
             {' '}· {chosenWeekend.length} {ar ? 'جمل' : 'Sätze'}</h3>
           {chosenWeekend.length === 0
             ? <p>{ar ? 'اختر جملًا وستظهر قصتك هنا.' : 'Wähle Sätze, dann erscheint deine Geschichte hier.'}</p>
-            : weekendSentences.filter((s) => chosenWeekend.includes(s.id)).map((s) => (
+            : chosenWeekend.map((id) => weekendSentences.find((s) => s.id === id)!).map((s) => (
               <p key={s.id} lang="ar" dir="rtl" className="story-line">{s.ar}</p>
             ))}
         </div>
@@ -207,12 +217,14 @@ export function ListeningPage({ only, embedded = false }: { only?: string; embed
           {introAr.map((line) => <p key={line} lang="ar" dir="rtl" className="story-line">{line}</p>)}
           {introDe.map((line) => <p key={line} lang="de" dir="ltr">{line}</p>)}
           <div className="sound-row">
-            <LegacyAudioButton audioPath="/assets/legacy/audio/self-intro/name-prefix.mp3"
+            <LegacyAudioButton audioPath=""
               text={introAr.join(' ')} lang="ar"
-              label={ar ? 'استمع إلى بطاقتي بالعربية' : 'Meine Vorstellung auf Arabisch hören'} fallbackLabel={fallback} />
-            <LegacyAudioButton audioPath="/assets/legacy/audio/self-intro/de/name-prefix.mp3"
+              label={ar ? 'استمع إلى بطاقتي كاملة بالعربية' : 'Meine ganze Vorstellung auf Arabisch hören'}
+              fallbackLabel={ar ? 'بصوت الجهاز، لأن اسمك الشخصي لا يوجد في التسجيل الأصلي' : 'Gerätestimme, weil dein Name nicht in der Originalaufnahme ist'} />
+            <LegacyAudioButton audioPath=""
               text={introDe.join(' ')} lang="de"
-              label={ar ? 'استمع إلى بطاقتي بالألمانية' : 'Meine Vorstellung auf Deutsch hören'} fallbackLabel={fallback} />
+              label={ar ? 'استمع إلى بطاقتي كاملة بالألمانية' : 'Meine ganze Vorstellung auf Deutsch hören'}
+              fallbackLabel={ar ? 'بصوت الجهاز، لأن اسمك الشخصي لا يوجد في التسجيل الأصلي' : 'Gerätestimme, weil dein Name nicht in der Originalaufnahme ist'} />
           </div>
           <p className="hint">{ar
             ? 'بلا صورة وبلا حساب: البطاقة تعيش في جلستك الحالية فقط.'

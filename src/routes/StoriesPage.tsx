@@ -24,7 +24,7 @@ export function StoriesPage() {
   const { progress, discover, record } = useProgress();
   const [selected, setSelected] = useState<Story>(stories[0]!);
   const [guess, setGuess] = useState('');
-  const [guessState, setGuessState] = useState<'idle' | 'correct' | 'retry'>('idle');
+  const [guessState, setGuessState] = useState<'idle' | 'correct' | 'retry' | 'empty'>('idle');
   const read = progress.discovered.filter((d) => d.startsWith('story-')).length;
   const expected = useMemo(() => countLetter(selected), [selected]);
 
@@ -36,7 +36,8 @@ export function StoriesPage() {
   }
   function checkGuess() {
     const value = Number(guess);
-    if (!Number.isFinite(value) || guess.trim() === '') return;
+    if (!Number.isFinite(value) || guess.trim() === '') { setGuessState('empty'); return; }
+    if (guessState === 'correct') return;
     const correct = value === expected;
     setGuessState(correct ? 'correct' : 'retry');
     record(`stories-count-${selected.id}`, correct);
@@ -53,8 +54,8 @@ export function StoriesPage() {
             ? 'كل حرف له حكايته! اختر حرفًا واقرأ قصته المشكّلة، وابحث عن الحرف الملوّن داخل الكلمات وعدّ كم مرة تكرر.'
             : 'Jeder Buchstabe hat seine Geschichte! Wähle einen Buchstaben, lies die vokalisierte Geschichte und zähle den farbigen Buchstaben.'}</p>
           <p className="hint">{ar
-            ? 'النصوص الثمانية والعشرون مسترجعة من موقع «حروفي» الأصلي؛ التسجيلات الأصلية محفوظة في الأرشيف الخاص وتُربط عند استيراد ملفاتها.'
-            : 'Die 28 Texte stammen aus dem Original „حروفي“; die Originalaufnahmen liegen im privaten Archiv und werden beim Import verknüpft.'}</p>
+            ? 'النصوص الثمانية والعشرون وتسجيلاتها الأصلية مسترجعة من موقع «حروفي» الأصلي.'
+            : 'Die 28 Texte und ihre Originalaufnahmen stammen aus dem Original „حروفي“.'}</p>
         </div>
         <div className="progress-card" aria-live="polite">
           <strong>{read} / 28</strong>
@@ -106,6 +107,7 @@ export function StoriesPage() {
           </div>
           <div className="activity__feedback" aria-live="polite">
             {guessState === 'correct' && <strong>{ar ? `رائع، أحسنت! ⭐ ظهر الحرف ${expected} مرة.` : `Sehr gut! ⭐ Der Buchstabe kommt ${expected}-mal vor.`}</strong>}
+            {guessState === 'empty' && <strong>{ar ? 'اكتب عددًا أولًا، كم مرة ظهر الحرف؟' : 'Schreibe zuerst eine Zahl: Wie oft kommt der Buchstabe vor?'}</strong>}
             {guessState === 'retry' && <strong>{ar ? 'محاولة جميلة! عدّ الحروف الملوّنة مرة أخرى ببطء.' : 'Schöner Versuch! Zähle die farbigen Buchstaben noch einmal langsam.'}</strong>}
           </div>
         </div>

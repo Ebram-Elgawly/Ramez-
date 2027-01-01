@@ -15,6 +15,16 @@ import { AnimatedCatchGame } from '../components/AnimatedCatchGame';
 // external videos stay out until rights are documented (emoji/text safe
 // alternatives instead). Names on the wheel are session-only, never stored.
 
+// Deterministic shuffle that never leaves the answer already in order.
+function shuffled<T extends { c: string }>(items: T[], seed: number): T[] {
+  const out = [...items];
+  let s = seed * 2654435761 % 4294967296;
+  const rand = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j]!, out[i]!]; }
+  if (out.length > 1 && out.every((x, i) => x.c === items[i]!.c)) out.push(out.shift()!);
+  return out;
+}
+
 function FingerCanvas({ label, guide }: { label: string; guide: string }) {
   const [strokes, setStrokes] = useState<string[]>([]);
   const drawing = useRef<string | null>(null);
@@ -61,6 +71,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [searchWrite, setSearchWrite] = useState('');
   const [searchMsg, setSearchMsg] = useState('');
+  const [searchWritten, setSearchWritten] = useState<string[]>([]);
 
   // Words from my letters
   const [learned, setLearned] = useState<string[]>(['ا', 'ب', 'ت', 'ث', 'ج', 'ح']);
@@ -73,9 +84,8 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const buildPlain = buildWord.ar.replace(/[\u064B-\u0652]/g, '');
   const [buildSeq, setBuildSeq] = useState<string[]>([]);
   const [buildMsg, setBuildMsg] = useState('');
-  const separated = useMemo(() => buildWord.parts.map((c, i) => ({ c, key: `${i}-${c}` }))
-    .sort((a, b) => ((a.key.charCodeAt(0) * 7 + buildIndex) % 11) - ((b.key.charCodeAt(0) * 7 + buildIndex) % 11)),
-  [buildWord, buildIndex]);
+  const separated = useMemo(() => shuffled(buildWord.parts.map((c, i) => ({ c, key: `${i}-${c}` })), buildIndex + buildLevel.length),
+  [buildWord, buildIndex, buildLevel]);
 
   // Guesser
   const [guessIndex, setGuessIndex] = useState(0);
@@ -87,6 +97,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const guessSolved = [...guessPlain].every((c) => guessed.includes(c));
   const [guessWrite, setGuessWrite] = useState('');
   const [guessMsg, setGuessMsg] = useState('');
+  const [guessWritten, setGuessWritten] = useState(false);
 
   // Animal catch
   const [animalIndex, setAnimalIndex] = useState(() => {
@@ -104,6 +115,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [heroMsg, setHeroMsg] = useState('');
   const [ballPos, setBallPos] = useState<{ x: number; y: number }>({ x: 50, y: 92 });
   const [hitGoal, setHitGoal] = useState<string | null>(null);
+  const [heroLocked, setHeroLocked] = useState(false);
   const heroesRef = useRef<HTMLDivElement | null>(null);
   const heroTargetForm = heroLetter.forms[shot % 4]!;
   const heroGoals = useMemo(() => {
@@ -120,20 +132,21 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [wheelPick, setWheelPick] = useState('');
   const [wheelAngle, setWheelAngle] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  const [wheelMsg, setWheelMsg] = useState('');
 
   // Countries safe alternative
   const [countryIndex, setCountryIndex] = useState(0);
   const country = countryItems[countryIndex % countryItems.length]!;
   const [countrySeq, setCountrySeq] = useState<string[]>([]);
   const [countryMsg, setCountryMsg] = useState('');
-  const countryLetters = useMemo(() => [...country.ar.replace(/\s/g, '')].map((c, i) => ({ c, key: `${i}-${c}` }))
-    .sort((a, b) => ((a.key.charCodeAt(0) * 3 + countryIndex) % 9) - ((b.key.charCodeAt(0) * 3 + countryIndex) % 9)),
+  const countryLetters = useMemo(() => shuffled([...country.ar.replace(/\s/g, '')].map((c, i) => ({ c, key: `${i}-${c}` })), countryIndex + 7),
   [country, countryIndex]);
 
   // Picture and letter
   const [pictureIndex, setPictureIndex] = useState(0);
   const pictureWord = buildWords[pictureIndex % buildWords.length]!;
   const [pictureMsg, setPictureMsg] = useState('');
+  const [pictureSolved, setPictureSolved] = useState(false);
   const pictureOptions = useMemo(() => {
     const first = [...pictureWord.ar.replace(/[\u064B-\u0652]/g, '')][0]!;
     const others = letters.filter((l) => l.glyph !== first).slice(pictureIndex % 20, (pictureIndex % 20) + 3).map((l) => l.glyph);
@@ -166,7 +179,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       instruction={ar ? 'اختر كلمة، ثم اضغط حروفها المتجاورة في خط مستقيم بالترتيب، وبعدها اكتبها.' : 'Wähle ein Wort, tippe seine benachbarten Buchstaben in einer geraden Linie an und schreibe es dann.'}>
       <div className="level-switch" role="group" aria-label={dual('جولات بحث الكلمات', 'Runden der Wörtersuche')}>
         {wordSearchRounds.map((r, i) => <button key={r.id} type="button" aria-pressed={searchRound === i}
-          onClick={() => { setSearchRound(i); setSearchTarget(0); setSearchSeq([]); setSearchPath([]); setFoundWords([]); setSearchMsg(''); }}>
+          onClick={() => { setSearchRound(i); setSearchTarget(0); setSearchSeq([]); setSearchPath([]); setFoundWords([]); setSearchMsg(''); setSearchWrite(''); setSearchWritten([]); }}>
           {ar ? `الجولة ${r.id}: ${r.titleAr}` : `Runde ${r.id}: ${r.titleDe}`}<small>{dual('أصلية', 'Original')}</small>
         </button>)}
       </div>
@@ -197,7 +210,9 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
               setSearchSeq(next); setSearchPath([...searchPath, { r, c }]);
               if (next.join('') === target.ar) {
                 const found = [...foundWords, target.ar]; setFoundWords(found); setSearchSeq([]); setSearchPath([]);
-                setSearchMsg(ar ? `وجدت «${target.ar}»! اكتبها الآن.` : `Du hast „${target.ar}“ gefunden! Schreibe es jetzt.`);
+                setSearchMsg(found.length === round.words.length
+                  ? (ar ? '🎉 وجدت الكلمات الست كلها! اكتب آخر كلمة.' : '🎉 Alle sechs Wörter gefunden! Schreibe das letzte.')
+                  : (ar ? `وجدت «${target.ar}»! اكتبها الآن.` : `Du hast „${target.ar}“ gefunden! Schreibe es jetzt.`));
                 record(`legacy-wordsearch-${round.id}-${target.ar}`, true);
                 const nextTarget = round.words.findIndex((x) => !found.includes(x.ar));
                 if (nextTarget >= 0) setSearchTarget(nextTarget);
@@ -210,9 +225,10 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
         <input value={searchWrite} onChange={(e) => setSearchWrite(e.target.value)} dir="rtl" lang="ar" />
       </label>
       <button type="button" className="button button--primary" onClick={() => {
-        const ok = foundWords.includes(searchWrite.trim());
+        const word = searchWrite.trim();
+        const ok = foundWords.includes(word);
         setSearchMsg(ok ? (ar ? 'رائع، كتبتها صح! ⭐' : 'Sehr gut, richtig geschrieben! ⭐') : (ar ? 'جرّب كلمة وجدتها في الشبكة.' : 'Versuche ein Wort, das du gefunden hast.'));
-        if (ok) record(`legacy-wordsearch-write-${round.id}`, true);
+        if (ok && !searchWritten.includes(word)) { setSearchWritten([...searchWritten, word]); record(`legacy-wordsearch-write-${round.id}-${word}`, true); }
       }}>{dual('تحقق', 'Prüfen')}</button>
     </ActivityShell></div>}
 
@@ -272,7 +288,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           </div>;
         })}
       </div>
-      <FingerCanvas label={dual(`لوحة كتابة كلمة ${buildWord.ar}`, `Schreibfläche für ${buildWord.ar}`)} guide={buildWord.ar} />
+      <FingerCanvas label={dual(`لوحة كتابة كلمة ${buildWord.ar}`, `Schreibfläche für ${buildWord.ar}`)} guide={buildMsg.includes('رائع') || buildMsg.includes('Sehr gut') ? buildWord.ar : ''} />
       <div className="sound-row">
         <button type="button" className="button button--quiet" onClick={() => { setBuildSeq([]); setBuildMsg(''); }}>{dual('ابدأ من جديد', 'Noch einmal')}</button>
         <button type="button" className="button button--primary" onClick={() => { setBuildIndex((buildIndex + 1) % 30); setBuildSeq([]); setBuildMsg(''); }}>{dual('الكلمة التالية', 'Nächstes Wort')}</button>
@@ -305,9 +321,9 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
         <button type="button" className="button button--primary" onClick={() => {
           const ok = guessWrite.trim().replace(/[\u064B-\u0652]/g, '') === guessPlain;
           setGuessMsg(ok ? (ar ? 'رائع، كتبتها صح! ⭐' : 'Sehr gut, richtig! ⭐') : (ar ? 'قارنها بالحروف المكتشفة وحاول مرة أخرى.' : 'Vergleiche mit den entdeckten Buchstaben.'));
-          if (ok) record(`legacy-guesser-write-${guessIndex}`, true);
+          if (ok && !guessWritten) { setGuessWritten(true); record(`legacy-guesser-write-${guessIndex}`, true); }
         }}>{dual('تحقق', 'Prüfen')}</button>
-        <button type="button" className="button button--quiet" onClick={() => { setGuessIndex(guessIndex + 1); setGuessed([]); setGuessWrite(''); setGuessMsg(''); }}>{dual('كلمة جديدة', 'Neues Wort')}</button>
+        <button type="button" className="button button--quiet" onClick={() => { setGuessIndex(guessIndex + 1); setGuessed([]); setGuessWrite(''); setGuessMsg(''); setGuessWritten(false); }}>{dual('كلمة جديدة', 'Neues Wort')}</button>
       </div>
     </ActivityShell></div>}
 
@@ -338,15 +354,15 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       <span className="heroes-ball" data-testid="heroes-ball" aria-hidden="true"
         style={{ left: `${ballPos.x}%`, top: `${ballPos.y}%` }}>⚽</span>
       <div className="word-grid" role="group" aria-label={dual('مرامٍ تحمل أشكال الحروف', 'Tore mit Buchstabenformen')}>
-        {heroGoals.map((goal) => <button key={goal.key} type="button" disabled={shot >= 10}
+        {heroGoals.map((goal) => <button key={goal.key} type="button" disabled={shot >= 10 || heroLocked}
           className={`word-card legacy-select${hitGoal === goal.key ? ' heroes-goal-hit' : ''}`}
           aria-label={`${dual('مرمى يحمل', 'Tor mit')} ${goal.form}`} onClick={(e) => {
             const arena = heroesRef.current?.getBoundingClientRect();
             const rect = e.currentTarget.getBoundingClientRect();
             if (arena) setBallPos({ x: ((rect.left + rect.width / 2 - arena.left) / arena.width) * 100,
               y: ((rect.top + rect.height / 2 - arena.top) / arena.height) * 100 });
-            setHitGoal(goal.key);
-            window.setTimeout(() => { setBallPos({ x: 50, y: 92 }); setHitGoal(null); }, 900);
+            setHitGoal(goal.key); setHeroLocked(true);
+            window.setTimeout(() => { setBallPos({ x: 50, y: 92 }); setHitGoal(null); setHeroLocked(false); }, 900);
             const nextShot = shot + 1;
             if (goal.correct) { setGoals(goals + 1); setHeroMsg(ar ? 'هدف! ⚽⭐' : 'Tor! ⚽⭐'); }
             else setHeroMsg(ar ? 'قريب! الشكل المطلوب في مرمى آخر.' : 'Knapp! Die Form ist in einem anderen Tor.');
@@ -365,14 +381,16 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       <p className="word-prompt" aria-hidden="true">{pictureWord.emoji}</p>
       <div className="choice-grid" role="group" aria-label={dual('اختر الحرف المناسب', 'Passenden Buchstaben wählen')}>
         {pictureOptions.map((glyph) => <button key={glyph} type="button" className="choice-button" aria-label={glyph}
+          disabled={pictureSolved}
           onClick={() => {
             const ok = glyph === [...pictureWord.ar.replace(/[\u064B-\u0652]/g, '')][0];
+            if (ok) setPictureSolved(true);
             setPictureMsg(ok ? (ar ? `رائع! «${pictureWord.ar}» تبدأ بحرف ${glyph}. ⭐` : `Sehr gut! „${pictureWord.ar}“ beginnt mit ${glyph}. ⭐`) : (ar ? 'جرّب حرفًا آخر.' : 'Versuche einen anderen Buchstaben.'));
             record(`legacy-picture-${pictureWord.ar}`, ok);
           }}><span className="choice-letter" lang="ar" dir="rtl">{glyph}</span></button>)}
       </div>
       <p aria-live="polite">{pictureMsg}</p>
-      <button type="button" className="button button--quiet" onClick={() => { setPictureIndex(pictureIndex + 1); setPictureMsg(''); }}>{dual('صورة جديدة', 'Neues Bild')}</button>
+      <button type="button" className="button button--quiet" onClick={() => { setPictureIndex(pictureIndex + 1); setPictureMsg(''); setPictureSolved(false); }}>{dual('صورة جديدة', 'Neues Bild')}</button>
     </ActivityShell></div>}
 
     {show('flags') && <div id="flags" tabIndex={-1}><ActivityShell locale={locale} title={dual('خمّن الدولة وكوّن اسمها', 'Land erraten und Namen bilden')}
@@ -397,7 +415,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
         })}
       </div>
       <p aria-live="polite">{countryMsg}</p>
-      <FingerCanvas label={dual(`لوحة كتابة اسم الدولة ${country.ar}`, `Schreibfläche für ${country.ar}`)} guide={country.ar} />
+      <FingerCanvas label={dual(`لوحة كتابة اسم الدولة ${country.ar}`, `Schreibfläche für ${country.ar}`)} guide={countryMsg.includes('رائع') || countryMsg.includes('Sehr gut') ? country.ar : ''} />
       <div className="sound-row">
         <button type="button" className="button button--quiet" onClick={() => { setCountrySeq([]); setCountryMsg(''); }}>{dual('ابدأ من جديد', 'Noch einmal')}</button>
         <button type="button" className="button button--primary" onClick={() => { setCountryIndex(countryIndex + 1); setCountrySeq([]); setCountryMsg(''); }}>{dual('الدولة التالية', 'Nächstes Land')}</button>
@@ -411,9 +429,10 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
         <textarea value={namesText} onChange={(e) => setNamesText(e.target.value)} rows={5} dir="auto" />
       </label>
       <div className="sound-row">
-        <button type="button" className="button button--secondary" onClick={() => {
+        <button type="button" className="button button--secondary" disabled={spinning} onClick={() => {
           const names = namesText.split(/[\n,،;؛]+/).map((x) => x.trim()).filter(Boolean);
-          setRemaining(names); setChosen([]); setWheelPick('');
+          if (!names.length) { setWheelMsg(ar ? 'اكتب اسمًا واحدًا على الأقل أولًا.' : 'Schreibe zuerst mindestens einen Namen.'); return; }
+          setWheelMsg(''); setRemaining(names); setChosen([]); setWheelPick('');
         }}>{dual('جهّز العجلة', 'Rad vorbereiten')}</button>
         <button type="button" className="button button--primary" disabled={!remaining.length || spinning} onClick={() => {
           const pickIndex = Math.floor(Math.random() * remaining.length);
@@ -432,8 +451,8 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
             record('legacy-name-wheel', true);
           }, reduced ? 50 : 4300);
         }}>🎡 {spinning ? dual('العجلة تلف…', 'Das Rad dreht sich…') : dual('لف العجلة', 'Rad drehen')}</button>
-        <button type="button" className="button button--quiet" disabled={!chosen.length} onClick={() => { setRemaining([...remaining, ...chosen]); setChosen([]); setWheelPick(''); }}>{dual('أعد من تم اختيارهم', 'Ausgewählte zurücksetzen')}</button>
-        <button type="button" className="button button--quiet" onClick={() => { setNamesText(''); setRemaining([]); setChosen([]); setWheelPick(''); }}>{dual('امسح الأسماء', 'Namen löschen')}</button>
+        <button type="button" className="button button--quiet" disabled={!chosen.length || spinning} onClick={() => { setRemaining([...remaining, ...chosen]); setChosen([]); setWheelPick(''); }}>{dual('أعد من تم اختيارهم', 'Ausgewählte zurücksetzen')}</button>
+        <button type="button" className="button button--quiet" disabled={spinning} onClick={() => { setNamesText(''); setRemaining([]); setChosen([]); setWheelPick(''); setWheelMsg(''); }}>{dual('امسح الأسماء', 'Namen löschen')}</button>
       </div>
       {remaining.length > 0 && (
         <div className="wheel-wrap">
@@ -454,6 +473,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           </div>
         </div>
       )}
+      {wheelMsg && <p aria-live="polite">{wheelMsg}</p>}
       {wheelPick && <p className="word-prompt" aria-live="polite">🎡 {wheelPick}</p>}
       <p>{dual(`المتبقي: ${remaining.length} · تم اختيارهم: ${chosen.length}`, `Übrig: ${remaining.length} · Schon dran: ${chosen.length}`)}</p>
       <div className="dictation-grid">

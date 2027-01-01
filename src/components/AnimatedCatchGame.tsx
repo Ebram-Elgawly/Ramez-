@@ -27,6 +27,7 @@ let audioCtx: AudioContext | null = null;
 function tone(freq: number, delay: number, dur: number, type: OscillatorType = 'sine', gain = 0.12) {
   try {
     audioCtx ??= new AudioContext();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
     const t = audioCtx.currentTime + delay;
     const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
     osc.type = type; osc.frequency.setValueAtTime(freq, t);
@@ -177,7 +178,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   useEffect(() => { reset(); }, [reset]);
 
   const shoot = (bird: FlyBird, el: HTMLButtonElement) => {
-    if (done) return;
+    if (done || paused) return;
     const scene = sceneRef.current?.getBoundingClientRect();
     const rect = el.getBoundingClientRect();
     const x = scene ? ((rect.left + rect.width / 2 - scene.left) / scene.width) * 100 : 60;
@@ -198,7 +199,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
         ? ((hunter.top + hunter.height * BOW_POINT.y - scene.top) / scene.height) * 100 : 76;
     if (sound) sfx.shoot();
     setArrow({ sx, sy, x, y, key: Date.now() });
-    window.setTimeout(() => setArrow(null), 520);
+    window.setTimeout(() => setArrow(null), 950);
     if (bird.correct) {
       if (sound) sfx.hit();
       setCombo((c) => c + 1); setHitFlash(Date.now());
@@ -252,7 +253,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
         </p>
         <div className="catch-tools">
           <span className="catch-speed" role="group" aria-label={ar ? 'سرعة الطيور' : 'Vogelgeschwindigkeit'}>
-            {([['slow', '🐢 بَطِيء'], ['normal', '🐦 عَادِي'], ['fast', '🚀 سَرِيع']] as const).map(([v, label]) => (
+            {([['slow', ar ? '🐢 بَطِيء' : '🐢 Langsam'], ['normal', ar ? '🐦 عَادِي' : '🐦 Normal'], ['fast', ar ? '🚀 سَرِيع' : '🚀 Schnell']] as const).map(([v, label]) => (
               <button key={v} type="button" data-testid={`catch-speed-${v}`} aria-pressed={speed === v}
                 onClick={() => setSpeed(v)}>{label}</button>
             ))}
@@ -302,8 +303,9 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
           <button key={bird.id} type="button" data-testid="catch-bird" data-correct={bird.correct}
             className={`catch-bird${shakeId === bird.id ? ' is-shaking' : ''}`}
             style={calm
-              ? { left: `${24 + (i % 4) * 19}%`, top: `${10 + Math.floor(i / 4) * 34}%`, width: bird.size }
+              ? { left: `${24 + (i % 4) * 19}%`, top: `${24 + Math.floor(i / 4) * 30}%`, width: bird.size }
               : { top: `${bird.lane}%`, width: bird.size, animationDuration: `${bird.duration * speedFactor}s`, animationDelay: `${bird.delay}s` }}
+            disabled={paused}
             aria-label={`${ar ? 'طائر يحمل' : 'Vogel mit'} ${bird.form}`}
             onClick={(e) => shoot(bird, e.currentTarget)}>
             <BirdSvg bird={bird} />
