@@ -93,15 +93,59 @@ function netTexture() {
   return tex;
 }
 
-function jerseyTexture() {
-  return canvasTexture(256, 256, (c) => {
-    c.clearRect(0, 0, 256, 256);
+function jerseyTexture(word: string, firstForm: string, number: number) {
+  return canvasTexture(512, 512, (c) => {
+    c.clearRect(0, 0, 512, 512);
+    c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(54, 58); c.lineTo(458, 58); c.stroke();
+    c.fillStyle = '#ffe600';
+    [92, 256, 420].forEach((x) => {
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 ? 11 : 25;
+        const px = x + Math.cos(a) * r, py = 104 + Math.sin(a) * r;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath(); c.fill();
+    });
+    // The first letter is drawn in its initial form, glowing yellow; the
+    // rest of the name follows it in white. Together they read as one word
+    // in correct RTL order, with the connector touching the next letter.
+    const rest = word.slice(1);
+    let fontSize = 168;
+    const setFont = () => { c.font = `900 ${fontSize}px "Segoe UI", Tahoma, sans-serif`; };
+    setFont();
+    const overlap = () => fontSize * 0.06;
+    while (c.measureText(firstForm).width + c.measureText(rest).width - overlap() > 440 && fontSize > 76) {
+      fontSize -= 6; setFont();
+    }
+    const firstWidth = c.measureText(firstForm).width;
+    const restWidth = c.measureText(rest).width;
+    const totalWidth = firstWidth + restWidth - overlap();
+    const rightX = 256 + totalWidth / 2;
+    const wordY = 246;
+    c.textBaseline = 'middle'; c.lineJoin = 'round';
+    // Rest of the name (white), immediately left of the first letter.
+    c.textAlign = 'right';
+    c.strokeStyle = 'rgba(23,58,77,0.92)'; c.lineWidth = 13;
+    c.strokeText(rest, rightX - firstWidth + overlap(), wordY);
     c.fillStyle = '#ffffff';
-    c.font = '900 52px "Segoe UI", Tahoma, sans-serif';
+    c.fillText(rest, rightX - firstWidth + overlap(), wordY);
+    // Glowing first letter.
+    c.shadowColor = '#ffdf00'; c.shadowBlur = 30;
+    c.strokeStyle = '#b91c1c'; c.lineWidth = 11;
+    c.strokeText(firstForm, rightX, wordY - fontSize * 0.08);
+    c.fillStyle = '#ffe600';
+    c.fillText(firstForm, rightX, wordY - fontSize * 0.08);
+    c.fillText(firstForm, rightX, wordY - fontSize * 0.08);
+    c.shadowBlur = 0;
     c.textAlign = 'center';
-    c.fillText('أبطال', 128, 96);
-    c.font = '900 96px "Segoe UI", Tahoma, sans-serif';
-    c.fillText('7', 128, 212);
+    c.font = '900 104px "Segoe UI", Tahoma, sans-serif';
+    c.strokeStyle = 'rgba(23,58,77,0.92)'; c.lineWidth = 12;
+    c.strokeText(String(number), 256, 414);
+    c.fillStyle = '#ffffff';
+    c.fillText(String(number), 256, 414);
   });
 }
 
@@ -144,7 +188,7 @@ function buildGoal(sign: THREE.Texture, net: THREE.Texture) {
   return group;
 }
 
-function buildKid() {
+function buildKid(jerseyWord: string, jerseyFirstForm: string, jerseyNumber: number) {
   const kid = new THREE.Group();
   const skin = mat(0xc68642, 0.7);
   const hair = mat(0x3b2314, 0.95);
@@ -164,10 +208,11 @@ function buildKid() {
   );
   torso.position.y = 1.42; torso.scale.set(1.08, 1, 0.78); torso.castShadow = true; kid.add(torso);
   const backNumber = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.62, 0.62),
-    new THREE.MeshBasicMaterial({ map: jerseyTexture(), transparent: true }),
+    new THREE.PlaneGeometry(0.94, 0.94),
+    new THREE.MeshBasicMaterial({ map: jerseyTexture(jerseyWord, jerseyFirstForm, jerseyNumber), transparent: true }),
   );
-  backNumber.position.set(0, 1.5, 0.375); kid.add(backNumber);
+  backNumber.name = 'jersey-back';
+  backNumber.position.set(0, 1.48, 0.38); kid.add(backNumber);
   // arms
   const armGeo = new THREE.CapsuleGeometry(0.13, 0.52, 6, 14);
   const sleeveGeo = new THREE.CapsuleGeometry(0.17, 0.2, 6, 14);
@@ -205,7 +250,7 @@ function buildKid() {
   });
   kid.position.set(-0.15, 0, 5.35);
   kid.scale.setScalar(0.92);
-  return { kid, kickLeg: legs[1]!, armLeft: kid.getObjectByName('arm-left')!, armRight: kid.getObjectByName('arm-right')! };
+  return { kid, jerseyBack: backNumber, kickLeg: legs[1]!, armLeft: kid.getObjectByName('arm-left')!, armRight: kid.getObjectByName('arm-right')! };
 }
 
 interface SimState {
@@ -221,20 +266,26 @@ interface SimState {
 
 export const Heroes3D = forwardRef<Heroes3DHandle, {
   goals: HeroGoal[];
+  jerseyLetter: string;
+  jerseyFirstForm: string;
+  jerseyWord: string;
+  jerseyNumber: number;
   shotKey: number;
   disabled: boolean;
   calm: boolean;
   ar: boolean;
   onShot: (result: ShotResult) => void;
-}>(function Heroes3D({ goals, shotKey, disabled, calm, ar, onShot }, ref) {
+  onReady?: () => void;
+}>(function Heroes3D({ goals, jerseyLetter, jerseyFirstForm, jerseyWord, jerseyNumber, shotKey, disabled, calm, ar, onShot, onReady }, ref) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [power, setPower] = useState(0);
   const [ballState, setBallState] = useState<'ready' | 'aiming' | 'flying' | 'done'>('ready');
   const [lastResult, setLastResult] = useState<string>('');
-  const stateRef = useRef({ goals, disabled, calm, onShot });
-  stateRef.current = { goals, disabled, calm, onShot };
+  const stateRef = useRef({ goals, jerseyWord, jerseyFirstForm, jerseyNumber, disabled, calm, onShot, onReady });
+  stateRef.current = { goals, jerseyWord, jerseyFirstForm, jerseyNumber, disabled, calm, onShot, onReady };
   const apiRef = useRef<{ shoot: (vel: THREE.Vector3) => void; reset: () => void } | null>(null);
   const signMeshesRef = useRef<THREE.Mesh[]>([]);
+  const jerseyMeshRef = useRef<THREE.Mesh | null>(null);
 
   useImperativeHandle(ref, () => ({
     shootAtGoal(index: number) {
@@ -332,7 +383,8 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
     });
     signMeshesRef.current = goalGroups.map((g) => g.getObjectByName('sign') as THREE.Mesh);
 
-    const { kid, kickLeg, armLeft, armRight } = buildKid();
+    const { kid, jerseyBack, kickLeg, armLeft, armRight } = buildKid(stateRef.current.jerseyWord, stateRef.current.jerseyFirstForm, stateRef.current.jerseyNumber);
+    jerseyMeshRef.current = jerseyBack;
     scene.add(kid);
 
     const ball = new THREE.Mesh(
@@ -387,6 +439,7 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
       setMode('flying');
     };
     apiRef.current = { shoot, reset };
+    stateRef.current.onReady?.();
 
     const aimVelocity = (dx: number, dy: number) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -579,13 +632,24 @@ export const Heroes3D = forwardRef<Heroes3DHandle, {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goalsKey]);
 
+  // Update the player's back whenever the chosen letter/name changes.
+  useEffect(() => {
+    const mesh = jerseyMeshRef.current;
+    if (!mesh) return;
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    material.map?.dispose();
+    material.map = jerseyTexture(jerseyWord, jerseyFirstForm, jerseyNumber);
+    material.needsUpdate = true;
+  }, [jerseyWord, jerseyFirstForm, jerseyNumber]);
+
   return (
     <div className="heroes3d-wrap">
       <div ref={mountRef} className="heroes3d-stage" data-testid="heroes-3d"
         data-ball-state={ballState} data-last-result={lastResult}
+        data-jersey-letter={jerseyLetter} data-jersey-word={jerseyWord} data-jersey-number={jerseyNumber}
         role="img"
         aria-label={ar
-          ? 'ملعب ثلاثي الأبعاد: اسحب من الكرة بالماوس أو إصبعك لتحديد اتجاه الشوطة وقوتها نحو المرمى الذي يحمل شكل الحرف المطلوب'
+          ? `ملعب ثلاثي الأبعاد، وعلى ظهر تيشيرت اللاعب اسم ${jerseyWord} وحرفه الأول ${jerseyLetter} منوّر. اسحب من الكرة بالماوس أو إصبعك لتحديد اتجاه الشوطة وقوتها نحو المرمى الذي يحمل شكل الحرف المطلوب`
           : '3D-Fußballplatz: Ziehe vom Ball aus, um Richtung und Kraft des Schusses zu bestimmen'} />
       <div className="heroes3d-power" aria-hidden="true">
         <span>{ar ? 'القوة' : 'Kraft'}</span>

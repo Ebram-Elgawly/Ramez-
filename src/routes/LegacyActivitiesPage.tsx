@@ -198,7 +198,9 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [heroLocked, setHeroLocked] = useState(false);
   const [heroPhase, setHeroPhase] = useState<'choose' | 'confirm' | 'play'>('choose');
   const heroes3dRef = useRef<Heroes3DHandle | null>(null);
+  const [heroReady, setHeroReady] = useState(false);
   const heroTargetForm = heroLetter.forms[shot % 4]!;
+  const heroJerseyWord = heroLetters.find((h) => h.letter === heroLetter.glyph)?.heroName ?? heroLetter.exampleAr;
   const heroGoals = useMemo(() => {
     const others = letters.filter((l) => l.id !== heroLetter.id).slice(shot % 20, (shot % 20) + 2);
     return [heroTargetForm, ...others.map((l) => l.forms[shot % 4]!)]
@@ -514,10 +516,10 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
         <div className="heroes-confirm">
           <div className="heroes-big-letter" lang="ar" dir="rtl" aria-hidden="true">{heroLetter.glyph}</div>
           <h3>{ar ? `اخترت حرف ${heroLetter.nameAr}` : `Du hast ${heroLetter.nameDe} gewählt`}</h3>
-          <p>{ar ? `اسحب الكرة إلى المرمى الذي يحمل شكل حرف ${heroLetter.nameAr}.` : `Ziehe den Ball in das Tor mit der Form von ${heroLetter.nameDe}.`}</p>
+          <p>{ar ? `اسحب الكرة إلى المرمى الذي يحمل شكل حرف ${heroLetter.nameAr}. وعلى ظهر تيشيرت اللاعب اسم «${heroJerseyWord}» وحرفه الأول منوّر.` : `Ziehe den Ball in das Tor mit der Form von ${heroLetter.nameDe}. Auf dem Trikot steht «${heroJerseyWord}» mit leuchtendem Anfangsbuchstaben.`}</p>
           <div className="sound-row" style={{ justifyContent: 'center' }}>
             <button type="button" className="catch-start-button"
-              onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setHeroPhase('play'); }}>
+              onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setHeroReady(false); setHeroPhase('play'); }}>
               {ar ? 'ابدأ التسديد' : 'Schießen starten · ابدأ التسديد'}
             </button>
             <button type="button" className="button button--quiet" onClick={() => setHeroPhase('choose')}>
@@ -536,11 +538,12 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       <div className="heroes-arena heroes-stadium">
         <Suspense fallback={<p className="heroes3d-loading">{dual('جارٍ تجهيز الملعب ثلاثي الأبعاد…', '3D-Platz wird geladen…')}</p>}>
           <Heroes3D ref={heroes3dRef} goals={heroGoals} shotKey={shot}
+            jerseyLetter={heroLetter.glyph} jerseyFirstForm={heroLetter.forms[0]!} jerseyWord={heroJerseyWord} jerseyNumber={heroLetter.id}
             disabled={heroLocked || shot >= 10} calm={reducedMotion} ar={ar}
-            onShot={handleHeroShot} />
+            onShot={handleHeroShot} onReady={() => setHeroReady(true)} />
         </Suspense>
         <div className="word-grid heroes-goal-buttons" role="group" aria-label={dual('مرامٍ تحمل أشكال الحروف: صوّب بالسحب أو اضغط مرمى', 'Tore mit Buchstabenformen: ziehen oder Tor antippen')}>
-          {heroGoals.map((goal, i) => <button key={goal.key} type="button" disabled={shot >= 10 || heroLocked}
+          {heroGoals.map((goal, i) => <button key={goal.key} type="button" disabled={shot >= 10 || heroLocked || !heroReady}
             data-goal-key={goal.key}
             className={`word-card legacy-select heroes-goal-card${hitGoal === goal.key ? ' heroes-goal-hit' : ''}`}
             aria-label={`${dual('سدّد نحو مرمى يحمل', 'Schieße auf das Tor mit')} ${goal.form}`}
