@@ -4,6 +4,7 @@ import { useApp } from '../app/AppContext';
 import { levels } from '../data/content';
 import { audioWords, categories, missingLetter, wordChoices, wordPool, words, type Word, type WordCategory } from '../data/words';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
+import { createProtectedAudio } from '../security/media';
 
 export function WordsPage() {
   const { locale, level, setLevel } = useApp();
@@ -40,7 +41,7 @@ export function WordsPage() {
       const mod = await word.audio();
       if (token !== playToken.current) return;
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       setPlaying(word.id);
       audio.onended = () => setPlaying(null);
