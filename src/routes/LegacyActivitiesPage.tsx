@@ -8,6 +8,7 @@ import {
 } from '../data/legacyActivities';
 import { ActivityShell, useProgress } from '../learning/engine';
 import { AnimatedCatchGame } from '../components/AnimatedCatchGame';
+import { HunterPortraitSvg } from '../components/HunterCharacters';
 
 // Legacy parity batch 2: the remaining «حروفي» activities as one discoverable
 // page, linked from Words/Games/Adults. Arabic first with visible German
@@ -464,7 +465,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       {!lockAnimal && <div className="level-switch" role="group" aria-label={dual('اختر لعبة الحيوان', 'Tierspiel wählen')}>
         {animalGames.map((game, i) => <button key={game.letter} type="button" aria-pressed={animalIndex === i}
           onClick={() => { setAnimalIndex(i); setCatchSeed(catchSeed + 1); }}>
-          <span aria-hidden="true">{game.emoji}</span> {ar ? `${game.animalAr} وحرف ${game.letterNameAr}` : `${game.animalDe} · ${game.letterNameDe}`}
+          <span className="animal-choice-animal" aria-hidden="true"><HunterPortraitSvg letter={game.letter} /></span> {ar ? `${game.animalAr} وحرف ${game.letterNameAr}` : `${game.animalDe} · ${game.letterNameDe}`}
         </button>)}
       </div>}
       <AnimatedCatchGame key={`${animal.letter}-${catchSeed}`} game={animal} ar={ar}

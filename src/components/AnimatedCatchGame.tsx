@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnimalGame } from '../data/legacyActivities';
+import { HunterSvg, type ArrowPhase } from './HunterCharacters';
 
 // Animated letter-catching game (original SVG art, no legacy assets).
 // Scene modelled on the legacy adventure look Ramez filmed: sky, sun,
@@ -85,72 +86,6 @@ function BirdSvg({ bird }: { bird: FlyBird }) {
 // The launched arrow must start exactly here — never at the hunter's head.
 export const BOW_POINT = { x: 118 / 170, y: 78 / 160 };
 
-function HunterSvg({ letter, emoji }: { letter: string; emoji: string }) {
-  const bow = (
-    <g className="catch-bow">
-      <path d="M118 38 Q146 78 118 118" fill="none" stroke="#92400e" strokeWidth="6" strokeLinecap="round" />
-      <line x1="118" y1="38" x2="118" y2="118" stroke="#f8fafc" strokeWidth="2.5" />
-      <line x1="86" y1="78" x2="138" y2="78" stroke="#b45309" strokeWidth="4" strokeLinecap="round" />
-      <path d="M138 68 L154 78 L138 88 Z" fill="#ef4444" />
-      <circle data-testid="catch-bow-center" cx="118" cy="78" r="3" fill="#92400e" />
-    </g>
-  );
-  if (letter === 'ت') return (
-    <svg viewBox="0 0 170 160" className="catch-hunter-svg" aria-hidden="true">
-      <path d="M14 128 Q-6 104 16 92 Q30 116 44 124 Z" fill="#16a34a" />
-      <ellipse cx="58" cy="104" rx="34" ry="42" fill="#22c55e" />
-      <ellipse cx="66" cy="112" rx="20" ry="32" fill="#fef9c3" />
-      <path d="M40 66 Q34 40 62 34 L116 40 Q132 44 128 56 Q124 68 104 68 L58 74 Q42 76 40 66Z" fill="#22c55e" />
-      <path d="M58 68 L64 78 L70 68 L76 78 L82 68 L88 78 L94 68 L100 78 L106 68 L112 76 L118 66" fill="#fff" />
-      <circle cx="58" cy="38" r="13" fill="#22c55e" /><circle cx="58" cy="38" r="8" fill="#fff" />
-      <circle cx="60" cy="38" r="4" fill="#1f2937" /><circle cx="61.5" cy="36" r="1.6" fill="#fff" />
-      <circle cx="112" cy="48" r="3" fill="#15803d" />
-      <path d="M84 92 Q104 84 116 76" fill="none" stroke="#16a34a" strokeWidth="13" strokeLinecap="round" />
-      <ellipse cx="42" cy="148" rx="16" ry="8" fill="#16a34a" /><ellipse cx="80" cy="148" rx="16" ry="8" fill="#16a34a" />
-      {bow}
-    </svg>
-  );
-  if (letter === 'ب') return (
-    <svg viewBox="0 0 170 160" className="catch-hunter-svg" aria-hidden="true">
-      <ellipse cx="62" cy="106" rx="40" ry="40" fill="#facc15" />
-      <ellipse cx="72" cy="114" rx="24" ry="28" fill="#fef9c3" />
-      <circle cx="70" cy="56" r="30" fill="#fde047" />
-      <ellipse cx="104" cy="62" rx="20" ry="11" fill="#f97316" />
-      <circle cx="76" cy="50" r="5" fill="#1f2937" /><circle cx="78" cy="48" r="1.8" fill="#fff" />
-      <circle cx="58" cy="64" r="6" fill="#fda4af" opacity="0.85" />
-      <path d="M84 94 Q104 86 116 76" fill="none" stroke="#eab308" strokeWidth="13" strokeLinecap="round" />
-      <path d="M44 146 h22 M74 146 h22" stroke="#f97316" strokeWidth="7" strokeLinecap="round" />
-      {bow}
-    </svg>
-  );
-  if (letter === 'ث') return (
-    <svg viewBox="0 0 170 160" className="catch-hunter-svg" aria-hidden="true">
-      <path d="M16 132 Q-8 96 22 82 Q40 112 52 126 Z" fill="#ea580c" />
-      <path d="M16 132 Q4 116 12 104 Q26 120 34 130Z" fill="#fff7ed" />
-      <ellipse cx="62" cy="106" rx="34" ry="40" fill="#f97316" />
-      <ellipse cx="70" cy="114" rx="19" ry="30" fill="#fff7ed" />
-      <path d="M36 44 L30 12 L56 30 Z" fill="#f97316" /><path d="M84 34 L96 8 L102 40 Z" fill="#f97316" />
-      <path d="M40 40 L37 22 L50 32Z" fill="#7c2d12" /><path d="M88 32 L94 18 L97 36Z" fill="#7c2d12" />
-      <circle cx="68" cy="58" r="32" fill="#fb923c" />
-      <path d="M84 66 Q116 66 118 78 Q116 92 92 90 Q76 84 84 66Z" fill="#fff7ed" />
-      <circle cx="114" cy="74" r="5" fill="#1f2937" />
-      <circle cx="66" cy="52" r="5" fill="#1f2937" /><circle cx="68" cy="50" r="1.8" fill="#fff" />
-      <path d="M86 94 Q104 86 116 76" fill="none" stroke="#ea580c" strokeWidth="13" strokeLinecap="round" />
-      <ellipse cx="44" cy="148" rx="15" ry="8" fill="#c2410c" /><ellipse cx="82" cy="148" rx="15" ry="8" fill="#c2410c" />
-      {bow}
-    </svg>
-  );
-  return (
-    <svg viewBox="0 0 170 160" className="catch-hunter-svg" aria-hidden="true">
-      <ellipse cx="62" cy="106" rx="38" ry="42" fill="#38bdf8" />
-      <ellipse cx="70" cy="114" rx="22" ry="30" fill="#e0f2fe" />
-      <text x="62" y="82" textAnchor="middle" fontSize="52">{emoji}</text>
-      <path d="M86 94 Q104 86 116 76" fill="none" stroke="#0284c7" strokeWidth="13" strokeLinecap="round" />
-      {bow}
-    </svg>
-  );
-}
-
 export function AnimatedCatchGame({ game, ar, onComplete }: {
   game: AnimalGame; ar: boolean; onComplete: () => void;
 }) {
@@ -161,7 +96,10 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   const [started, setStarted] = useState(false);
   const [calm, setCalm] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [arrow, setArrow] = useState<{ sx: number; sy: number; x: number; y: number; key: number } | null>(null);
+  const [arrow, setArrow] = useState<{ sx: number; sy: number; dx: number; dy: number; angle: number; key: number } | null>(null);
+  const [phase, setPhase] = useState<ArrowPhase>('ready');
+  const phaseRef = useRef<ArrowPhase>('ready');
+  const timersRef = useRef<number[]>([]);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const [shakeId, setShakeId] = useState<number | null>(null);
   const [speed, setSpeed] = useState<'slow' | 'normal' | 'fast'>('normal');
@@ -173,13 +111,17 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   const hunterRef = useRef<HTMLDivElement | null>(null);
   const done = caught >= 10;
 
+  const setPhaseBoth = (next: ArrowPhase) => { phaseRef.current = next; setPhase(next); };
   const reset = useCallback(() => {
+    timersRef.current.forEach((t) => window.clearTimeout(t)); timersRef.current = [];
+    phaseRef.current = 'ready'; setPhase('ready');
     setBirds(flock(game)); setCaught(0); setMsg(''); setArrow(null); setBursts([]); setCombo(0); setStarted(false);
   }, [game]);
+  useEffect(() => () => { timersRef.current.forEach((t) => window.clearTimeout(t)); }, []);
   useEffect(() => { reset(); }, [reset]);
 
   const shoot = (bird: FlyBird, el: HTMLButtonElement) => {
-    if (done || paused || !started) return;
+    if (done || paused || !started || phaseRef.current !== 'ready') return;
     const scene = sceneRef.current?.getBoundingClientRect();
     const rect = el.getBoundingClientRect();
     const x = scene ? ((rect.left + rect.width / 2 - scene.left) / scene.width) * 100 : 60;
@@ -198,9 +140,24 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
       ? ((bow.top + bow.height / 2 - scene.top) / scene.height) * 100
       : scene && hunter
         ? ((hunter.top + hunter.height * BOW_POINT.y - scene.top) / scene.height) * 100 : 76;
+    el.blur();
     if (sound) sfx.shoot();
-    setArrow({ sx, sy, x, y, key: Date.now() });
-    window.setTimeout(() => setArrow(null), 950);
+    // The very arrow nocked on the bow leaves it: the nocked arrow hides,
+    // this full arrow (head, shaft, fletching) flies from the bow grip
+    // toward the bird with a gentle arc, then the hunter reloads from the
+    // quiver behind his back before the next shot is possible.
+    const dx = scene ? ((x - sx) / 100) * scene.width : 300;
+    const dy = scene ? ((y - sy) / 100) * scene.height : -160;
+    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+    setPhaseBoth('flying');
+    setArrow({ sx, sy, dx, dy, angle, key: Date.now() });
+    const flightMs = calm ? 320 : 480;
+    const reloadMs = calm ? 200 : 450;
+    timersRef.current.push(window.setTimeout(() => {
+      setArrow(null);
+      setPhaseBoth('reloading');
+      timersRef.current.push(window.setTimeout(() => setPhaseBoth('ready'), reloadMs));
+    }, flightMs));
     if (bird.correct) {
       if (sound) sfx.hit();
       setCombo((c) => c + 1); setHitFlash(Date.now());
@@ -299,7 +256,7 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
         {!started && (
           <div className="catch-start-overlay">
             <div className="catch-start-card" role="dialog" aria-label={ar ? 'بداية المغامرة' : 'Start des Abenteuers'}>
-              <div className="catch-start-emoji" aria-hidden="true">{game.emoji}</div>
+              <div className="catch-start-hunter" aria-hidden="true"><HunterSvg letter={game.letter} phase="ready" testIds={false} /></div>
               <h3 lang="ar" dir="rtl">{game.animalAr} وَصَيْدُ الْحُرُوف</h3>
               <p lang="ar" dir="rtl">سَاعِدْ {game.animalAr} فِي اصْطِيَادِ ١٠ طُيُورٍ تَحْمِلُ أَشْكَالَ حَرْفِ {game.letterNameAr} الْمُخْتَلِفَةَ!</p>
               <p lang="de" dir="ltr">Hilf {game.animalDe}, 10 Vögel mit den Formen von {game.letterNameDe} zu fangen!</p>
@@ -311,13 +268,21 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
           </div>
         )}
         <div ref={hunterRef} className="catch-hunter" aria-hidden="true">
-          <HunterSvg letter={game.letter} emoji={game.emoji} />
+          <HunterSvg letter={game.letter} phase={phase} />
         </div>
         {arrow && (
-          <svg className="catch-arrow-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line key={arrow.key} data-testid="catch-arrow" className="catch-arrow"
-              x1={arrow.sx} y1={arrow.sy} x2={arrow.x} y2={arrow.y} />
-          </svg>
+          <span key={arrow.key} data-testid="catch-arrow" className="catch-flying-arrow" aria-hidden="true"
+            data-sx={arrow.sx.toFixed(2)} data-sy={arrow.sy.toFixed(2)}
+            style={{ left: `${arrow.sx}%`, top: `${arrow.sy}%`,
+              ['--dx' as string]: `${arrow.dx}px`, ['--dy' as string]: `${arrow.dy}px`,
+              ['--angle' as string]: `${arrow.angle}deg` }}>
+            <svg viewBox="0 0 90 24" className="catch-flying-arrow-svg">
+              <path d="M8 12 l-8 -8 l3 8 l-3 8 Z" fill="#38bdf8" />
+              <path d="M16 12 l-8 -7 l2 7 l-2 7 Z" fill="#f472b6" opacity="0.9" />
+              <line x1="6" y1="12" x2="72" y2="12" stroke="#b45309" strokeWidth="4" strokeLinecap="round" />
+              <path d="M72 3 L90 12 L72 21 Z" fill="#ef4444" />
+            </svg>
+          </span>
         )}
         {birds.map((bird, i) => (
           <button key={bird.id} type="button" data-testid="catch-bird" data-correct={bird.correct}

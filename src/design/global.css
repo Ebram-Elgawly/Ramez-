@@ -373,3 +373,46 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 @media(prefers-reduced-motion:reduce){.wheel-disc{transition:none}.heroes-ball{transition:none}}
 .legacy-cell{touch-action:none;user-select:none;-webkit-user-select:none}
 .legacy-cell[aria-pressed="true"]{background:#fde68a;border-color:#f59e0b;transform:scale(1.06)}
+
+/* Logical arrow: the nocked arrow itself flies; reload from back quiver */
+.catch-flying-arrow{position:absolute;z-index:7;width:92px;pointer-events:none;
+  transform:translate(-12px,-50%);animation:catch-arrow-flight .48s cubic-bezier(.25,.7,.45,1) forwards}
+.catch-flying-arrow-svg{width:100%;height:auto;display:block;transform-origin:12px 50%;
+  transform:rotate(var(--angle,0deg));filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));
+  animation:catch-arrow-pitch .48s ease-out forwards}
+@keyframes catch-arrow-flight{
+  0%{transform:translate(-12px,-50%)}
+  45%{transform:translate(calc(var(--dx)*.5 - 12px),calc(var(--dy)*.5 - 50% - 26px))}
+  100%{transform:translate(calc(var(--dx) - 12px),calc(var(--dy) - 50%))}}
+@keyframes catch-arrow-pitch{0%{transform:rotate(calc(var(--angle,0deg) - 7deg))}
+  55%{transform:rotate(var(--angle,0deg))}
+  100%{transform:rotate(calc(var(--angle,0deg) + 6deg))}}
+.catch-bow.is-released .catch-bowstring{transform-box:fill-box;transform-origin:center;
+  animation:catch-string-vibrate .45s ease-out}
+@keyframes catch-string-vibrate{0%{transform:translateX(-7px)}25%{transform:translateX(5px)}
+  50%{transform:translateX(-3px)}75%{transform:translateX(2px)}100%{transform:none}}
+.catch-reload-arrow{transform-box:fill-box;transform-origin:center;
+  animation:catch-reload-arrow .45s ease-in-out forwards}
+@keyframes catch-reload-arrow{
+  0%{transform:translateY(10px) rotate(0deg);opacity:0}
+  18%{transform:translateY(-14px) rotate(-6deg);opacity:1}
+  45%{transform:translate(26px,-22px) rotate(38deg);opacity:1}
+  78%{transform:translate(66px,18px) rotate(82deg);opacity:1}
+  100%{transform:translate(81px,37px) rotate(90deg);opacity:0}}
+.catch-reload-arm{stroke-dasharray:120;stroke-dashoffset:120;animation:catch-reload-arm .45s ease-in-out forwards}
+@keyframes catch-reload-arm{0%{stroke-dashoffset:120;opacity:0}25%{stroke-dashoffset:0;opacity:1}
+  80%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.catch-reload-hand{animation:catch-reload-hand .45s ease-in-out forwards}
+@keyframes catch-reload-hand{0%{transform:translate(56px,42px);opacity:0}
+  25%{transform:translate(0,-12px);opacity:1}
+  55%{transform:translate(34px,-16px);opacity:1}
+  85%{transform:translate(80px,24px);opacity:1}
+  100%{transform:translate(86px,28px);opacity:0}}
+.catch-scene.is-calm .catch-flying-arrow,.catch-scene.is-calm .catch-flying-arrow-svg,
+.catch-scene.is-calm .catch-bowstring{animation-duration:.3s!important}
+.catch-scene.is-calm .catch-reload-arrow,.catch-scene.is-calm .catch-reload-arm,
+.catch-scene.is-calm .catch-reload-hand{animation-duration:.2s!important}
+@media(prefers-reduced-motion:reduce){
+  .catch-flying-arrow,.catch-flying-arrow-svg,.catch-bowstring{animation-duration:.3s!important}
+  .catch-reload-arrow,.catch-reload-arm,.catch-reload-hand{animation-duration:.2s!important}
+}

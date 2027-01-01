@@ -36,6 +36,8 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
   await target.click({ force: true });
   const arrow = page.getByTestId('catch-arrow');
   await expect(arrow).toBeVisible();
+  const arrowSx = Number(await arrow.getAttribute('data-sx'));
+  const arrowSy = Number(await arrow.getAttribute('data-sy'));
   // Arrow origin (x1,y1 in scene %) must equal the bow grip position.
   // Re-measure bow + scene now (same frame) to avoid scroll offsets.
   const sceneBox = await scene.boundingBox();
@@ -44,8 +46,8 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
   expect(bowNow).not.toBeNull();
   const expectedSx = ((bowNow!.x + bowNow!.width / 2 - sceneBox!.x) / sceneBox!.width) * 100;
   const expectedSy = ((bowNow!.y + bowNow!.height / 2 - sceneBox!.y) / sceneBox!.height) * 100;
-  expect(Math.abs(Number(await arrow.getAttribute('x1')) - expectedSx)).toBeLessThan(1.5);
-  expect(Math.abs(Number(await arrow.getAttribute('y1')) - expectedSy)).toBeLessThan(1.5);
+  expect(Math.abs(arrowSx - expectedSx)).toBeLessThan(1.5);
+  expect(Math.abs(arrowSy - expectedSy)).toBeLessThan(1.5);
   await page.waitForTimeout(120);
   await scene.screenshot({ path: 'docs/screenshots/crocodile-arrow-from-bow.png' });
   // Under parallel load the first click can land on an overlapping bird;
