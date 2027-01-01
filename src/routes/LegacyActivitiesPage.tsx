@@ -10,6 +10,7 @@ import { ActivityShell, useProgress } from '../learning/engine';
 import { AnimatedCatchGame } from '../components/AnimatedCatchGame';
 import { HunterPortraitSvg } from '../components/HunterCharacters';
 import type { Heroes3DHandle, ShotResult } from '../components/Heroes3D';
+import { playGoalCheer, playWrongBuzz } from '../components/heroesSounds';
 
 // Three.js loads only when the heroes game opens.
 const Heroes3D = lazy(() => import('../components/Heroes3D').then((m) => ({ default: m.Heroes3D })));
@@ -199,6 +200,8 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const [heroPhase, setHeroPhase] = useState<'choose' | 'confirm' | 'play'>('choose');
   const heroes3dRef = useRef<Heroes3DHandle | null>(null);
   const [heroReady, setHeroReady] = useState(false);
+  const [heroSound, setHeroSound] = useState(true);
+  const [heroSoundCue, setHeroSoundCue] = useState<{ kind: 'cheer' | 'wrong'; count: number } | null>(null);
   const heroTargetForm = heroLetter.forms[shot % 4]!;
   const heroJerseyWord = heroLetters.find((h) => h.letter === heroLetter.glyph)?.heroName ?? heroLetter.exampleAr;
   const heroGoals = useMemo(() => {
@@ -211,6 +214,13 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const handleHeroShot = (result: ShotResult) => {
     if (heroLocked || shot >= 10) return;
     setHeroLocked(true);
+    // Crowd sound exactly once per resolved shot: applause for the correct
+    // goal, a gentle wrong buzz for a wrong goal or a miss.
+    if (heroSound) {
+      if (result === 'correct') playGoalCheer(reducedMotion);
+      else playWrongBuzz(reducedMotion);
+      setHeroSoundCue((cue) => ({ kind: result === 'correct' ? 'cheer' : 'wrong', count: (cue?.count ?? 0) + 1 }));
+    }
     const nextShot = shot + 1;
     const nextGoals = goals + (result === 'correct' ? 1 : 0);
     if (result === 'correct') {
@@ -535,7 +545,14 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           <span key={i} data-on={i < goals} />)}</span>
       </p>
       <p className="word-prompt" lang="ar" dir="rtl">{heroTargetForm}</p>
-      <div className="heroes-arena heroes-stadium">
+      <div className="sound-row" style={{ justifyContent: 'center' }}>
+        <button type="button" className="button button--quiet" data-testid="heroes-sound"
+          aria-pressed={heroSound} onClick={() => setHeroSound(!heroSound)}>
+          {heroSound ? dual('🔊 الصَّوْتُ', '🔊 Ton an') : dual('🔇 كَتْمٌ', '🔇 Stumm')}
+        </button>
+      </div>
+      <div className="heroes-arena heroes-stadium"
+        data-hero-sound={heroSoundCue?.kind ?? 'none'} data-hero-sound-count={heroSoundCue?.count ?? 0}>
         <Suspense fallback={<p className="heroes3d-loading">{dual('جارٍ تجهيز الملعب ثلاثي الأبعاد…', '3D-Platz wird geladen…')}</p>}>
           <Heroes3D ref={heroes3dRef} goals={heroGoals} shotKey={shot}
             jerseyLetter={heroLetter.glyph} jerseyFirstForm={heroLetter.forms[0]!} jerseyWord={heroJerseyWord} jerseyNumber={heroLetter.id}
