@@ -16,7 +16,7 @@ export function ListeningPage() {
   const { locale } = useApp();
   const ar = locale === 'ar';
   const { progress, record } = useProgress();
-  const fallback = ar ? 'صوت الجهاز مؤقتًا حتى ربط التسجيل الأصلي' : 'Gerätestimme, bis die Originalaufnahme verknüpft ist';
+  const fallback = ar ? 'صوت الجهاز مؤقتًا لملف غير موجود في الأرشيف' : 'Gerätestimme für eine im Archiv fehlende Datei';
 
   // Dictation (team of three, 30 sentences per level, listen before writing)
   const [dictLevel, setDictLevel] = useState<DictationItem['level']>('easy');
@@ -78,8 +78,8 @@ export function ListeningPage() {
             ? 'عربية وألمانية، جملة بعد جملة: فريق الإملاء، قصة عطلة نهاية الأسبوع، وبطاقة التعريف بالنفس.'
             : 'Arabisch und Deutsch, Satz für Satz: Diktat-Team, Wochenendgeschichte und persönliche Vorstellung.'}</p>
           <p className="hint">{ar
-            ? 'تسجيلات الإملاء والعطلة والتعريف الأصلية محفوظة في الأرشيف الخاص؛ النصوص التدريبية هنا مؤقتة حتى مطابقة نص كل تسجيل وربط ملفاته.'
-            : 'Die Originalaufnahmen liegen im privaten Archiv; die Übungstexte hier sind vorläufig, bis jeder Aufnahme ihr Text zugeordnet ist.'}</p>
+            ? 'النصوص وترتيبها وربطها بملفات الصوت من بيانات الموقع القديم الأصلية، والتسجيلات متحقق من بصماتها مقابل الأرشيف.'
+            : 'Texte, Reihenfolge und Audio-Zuordnung stammen aus den Originaldaten; die Aufnahmen sind per SHA-256 gegen das Archiv geprüft.'}</p>
         </div>
         <div className="progress-card" aria-live="polite">
           <strong>{dictDone} / 90</strong>

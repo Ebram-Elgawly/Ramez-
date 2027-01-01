@@ -86,7 +86,7 @@ export function StoriesPage() {
           text={selected.lines.join(' ')}
           lang="ar"
           label={ar ? 'استمع إلى القصة' : 'Geschichte hören'}
-          fallbackLabel={ar ? 'صوت الجهاز مؤقتًا حتى ربط التسجيل الأصلي' : 'Gerätestimme, bis die Originalaufnahme verknüpft ist'}
+          fallbackLabel={ar ? 'صوت الجهاز مؤقتًا عند تعذر التسجيل الأصلي' : 'Gerätestimme, falls die Originalaufnahme nicht spielt'}
         />
         <div className="story-text">
           {selected.lines.map((line, i) => <HighlightedLine key={i} line={line} letter={selected.letter} />)}

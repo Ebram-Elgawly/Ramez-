@@ -1,177 +1,75 @@
-// Legacy parity batch 1 — listening / dictation / everyday activities.
-//
-// Archive mapping (tamerramez1/RAMEZ-legacy-recovery, Git LFS):
-// - dictation: legacy/RAMEZ-LEGACY-RECOVERY/audio/dictation/{easy,medium,hard}/01..30.mp3 (90)
-// - weekend:   legacy/RAMEZ-LEGACY-RECOVERY/audio/weekend/01..33.mp3 + de/01..33.mp3 (66)
-// - self-intro: legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/{ages,grades,hobbies,school}/… (63 AR)
-//               legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/… (64 DE incl. name-prefix)
-//
-// The archive manifests document counts, paths, sizes, durations and SHA-256,
-// but not sentence transcripts for dictation/weekend. The sentence banks below
-// are therefore NEW interim practice texts (clearly labelled in the UI and in
-// docs/planning/LEGACY_PARITY_BATCH1.md), not claimed transcripts of the
-// original recordings. Audio bytes could not be vendored in this branch
-// (Git LFS + UTF-8-only snapshot push); audioPath points at the intended
-// public asset location once the LFS files are imported, and the UI falls
-// back to clearly-labelled device speech until then.
-
-export interface DictationItem {
-  id: string;
-  level: 'easy' | 'medium' | 'hard';
-  index: number;
-  sentenceAr: string;
-  sentenceDe: string;
-  audioPath: string;
-  archivePath: string;
-}
-
-const easyAr = [
-  'أَنَا أُحِبُّ الْقِرَاءَةَ.', 'الْقِطُّ يَنَامُ فِي الْبَيْتِ.', 'أَشْرَبُ الْمَاءَ كُلَّ يَوْمٍ.',
-  'الطَّائِرُ يَطِيرُ فِي السَّمَاءِ.', 'أَلْعَبُ مَعَ أَخِي.', 'الْكِتَابُ عَلَى الْمَكْتَبِ.',
-  'أُحِبُّ التُّفَّاحَ الْأَحْمَرَ.', 'الشَّمْسُ تُشْرِقُ فِي الصَّبَاحِ.', 'أَذْهَبُ إِلَى الْمَدْرَسَةِ.',
-  'الْجَمَلُ يَمْشِي فِي الصَّحْرَاءِ.', 'أَكْتُبُ بِالْقَلَمِ.', 'الْوَرْدَةُ حَمْرَاءُ وَجَمِيلَةٌ.',
-  'أَسْمَعُ صَوْتَ الْمَطَرِ.', 'الْحِصَانُ يَجْرِي بِسُرْعَةٍ.', 'أَقْرَأُ قِصَّةً قَصِيرَةً.',
-  'الْقَمَرُ يَظْهَرُ فِي اللَّيْلِ.', 'أَلْعَبُ بِالْكُرَةِ.', 'السَّمَكُ يَسْبَحُ فِي الْمَاءِ.',
-  'أُحِبُّ رَسْمَ الْحَيَوَانَاتِ.', 'الْبَابُ مَفْتُوحٌ الْآنَ.', 'أَغْسِلُ يَدَيَّ قَبْلَ الْأَكْلِ.',
-  'النَّجْمُ يَلْمَعُ فِي السَّمَاءِ.', 'أَجْلِسُ عَلَى الْكُرْسِيِّ.', 'الْأَسَدُ قَوِيٌّ وَكَبِيرٌ.',
-  'أَضَعُ الْكِتَابَ فِي الْحَقِيبَةِ.', 'الزَّهْرَةُ فِي الْحَدِيقَةِ.', 'أُغَنِّي مَعَ أَصْدِقَائِي.',
-  'الْفِيلُ كَبِيرٌ جِدًّا.', 'أَشُمُّ رَائِحَةَ الْخُبْزِ.', 'الْهِلَالُ فِي السَّمَاءِ.',
-];
-const easyDe = [
-  'Ich mag das Lesen.', 'Die Katze schläft im Haus.', 'Ich trinke jeden Tag Wasser.',
-  'Der Vogel fliegt am Himmel.', 'Ich spiele mit meinem Bruder.', 'Das Buch liegt auf dem Tisch.',
-  'Ich mag rote Äpfel.', 'Die Sonne scheint am Morgen.', 'Ich gehe zur Schule.',
-  'Das Kamel läuft in der Wüste.', 'Ich schreibe mit dem Stift.', 'Die Rose ist rot und schön.',
-  'Ich höre den Regen.', 'Das Pferd läuft schnell.', 'Ich lese eine kurze Geschichte.',
-  'Der Mond erscheint in der Nacht.', 'Ich spiele mit dem Ball.', 'Der Fisch schwimmt im Wasser.',
-  'Ich male gern Tiere.', 'Die Tür ist jetzt offen.', 'Ich wasche meine Hände vor dem Essen.',
-  'Der Stern leuchtet am Himmel.', 'Ich sitze auf dem Stuhl.', 'Der Löwe ist stark und groß.',
-  'Ich lege das Buch in die Tasche.', 'Die Blume ist im Garten.', 'Ich singe mit meinen Freunden.',
-  'Der Elefant ist sehr groß.', 'Ich rieche das Brot.', 'Die Mondsichel ist am Himmel.',
-];
-const mediumAr = easyAr.map((s, i) => s.replace(/\.$/, '') + [
-  ' مَعَ عَائِلَتِي', ' فِي يَوْمِ السَّبْتِ', ' بِهُدُوءٍ', ' قُرْبَ النَّافِذَةِ', ' بَعْدَ الْمَدْرَسَةِ',
-][i % 5] + '.');
-const mediumDe = easyDe.map((s, i) => s.replace(/\.$/, '') + [
-  ' mit meiner Familie', ' am Samstag', ' in Ruhe', ' am Fenster', ' nach der Schule',
-][i % 5] + '.');
-const hardAr = easyAr.map((s, i) => 'فِي الصَّبَاحِ ' + s.replace(/\.$/, '') + [
-  '، ثُمَّ أَسْتَرِيحُ قَلِيلًا', '، وَأَبْتَسِمُ لِأَصْدِقَائِي', '، لِأَنَّنِي أُحِبُّ ذَلِكَ كَثِيرًا',
-][i % 3] + '.');
-const hardDe = easyDe.map((s, i) => 'Am Morgen: ' + s.replace(/\.$/, '') + [
-  ', dann ruhe ich mich kurz aus', ', und ich lächle meinen Freunden zu', ', weil ich das sehr mag',
-][i % 3] + '.');
-
-function dictation(level: DictationItem['level'], ar: string[], de: string[]): DictationItem[] {
-  return ar.map((sentenceAr, i) => {
-    const n = String(i + 1).padStart(2, '0');
-    return {
-      id: `dictation-${level}-${n}`, level, index: i + 1, sentenceAr, sentenceDe: de[i]!,
-      audioPath: `/assets/legacy/audio/dictation/${level}/${n}.mp3`,
-      archivePath: `legacy/RAMEZ-LEGACY-RECOVERY/audio/dictation/${level}/${n}.mp3`,
-    };
+// Legacy parity — listening / dictation / everyday activities.
+// Texts, order and audio-file mapping extracted 2027-01-01 from the public
+// legacy app bundles (data keys fw/Yn/mr) and matched to archive counts.
+// Audio bytes were SHA-256-verified against the archive manifest and are
+// vendored as lazy modules (see LegacyAudioButton + batch 2 doc). The
+// recordings were not independently listened to/transcribed; text↔file
+// mapping is proven by the legacy playback code (file index = data index).
+export interface DictationItem { id:string; level:'easy'|'medium'|'hard'; index:number; sentenceAr:string; sentenceDe:string; audioPath:string; archivePath:string }
+const dictationRaw: Record<DictationItem['level'], [string,string][]> = {
+  easy: [["أَنَا أُحِبُّ أُمِّي.", "Ich liebe meine Mutter."], ["هَذِهِ قِطَّةٌ جَمِيلَةٌ.", "Das ist eine schöne Katze."], ["أَلْعَبُ مَعَ صَدِيقِي.", "Ich spiele mit meinem Freund."], ["أَبِي يَقْرَأُ الْقِصَّةَ.", "Mein Vater liest die Geschichte."], ["أُخْتِي تَرْسُمُ وَرْدَةً.", "Meine Schwester malt eine Rose."], ["أَكَلْتُ تُفَّاحَةً حَمْرَاءَ.", "Ich habe einen roten Apfel gegessen."], ["هَذَا بَيْتِي الْجَمِيلُ.", "Das ist mein schönes Haus."], ["أَشْرَبُ كَأْسَ الْحَلِيبِ.", "Ich trinke ein Glas Milch."], ["أَفْتَحُ بَابَ الْبَيْتِ.", "Ich öffne die Haustür."], ["أَرْسُمُ شَمْسًا مُشْرِقَةً.", "Ich male eine strahlende Sonne."], ["أَنَا أَلْعَبُ كُرَةً.", "Ich spiele Ball."], ["أُمِّي تُحِبُّنِي كَثِيرًا.", "Meine Mutter liebt mich sehr."], ["أَبِي يَعْمَلُ الْيَوْمَ.", "Mein Vater arbeitet heute."], ["أَخِي يَرْسُمُ سَمَكَةً.", "Mein Bruder malt einen Fisch."], ["أُخْتِي تَقْرَأُ قِصَّةً.", "Meine Schwester liest eine Geschichte."], ["نَحْنُ نَلْعَبُ مَعًا.", "Wir spielen zusammen."], ["هَذَا كِتَابِي الْجَدِيدُ.", "Das ist mein neues Buch."], ["تِلْكَ كُرَةٌ كَبِيرَةٌ.", "Das ist ein großer Ball."], ["أُحِبُّ لَوْنَ الْأَزْرَقِ.", "Ich liebe die Farbe Blau."], ["أَذْهَبُ إِلَى الْمَدْرَسَةِ.", "Ich gehe zur Schule."], ["مَعِي حَقِيبَةٌ جَمِيلَةٌ.", "Ich habe eine schöne Tasche."], ["فِي فَصْلِي مُعَلِّمٌ.", "In meiner Klasse ist ein Lehrer."], ["أَكَلْنَا خُبْزًا طَازَجًا.", "Wir aßen frisches Brot."], ["أَشْتَرِي تُفَّاحًا أَحْمَرَ.", "Ich kaufe rote Äpfel."], ["هَيَّا نَذْهَبُ لِلْحَدِيقَةِ.", "Los, gehen wir in den Park."], ["أَلْعَبُ فَوْقَ الْمَرْجِ.", "Ich spiele auf dem Rasen."], ["أُطْعِمُ قِطَّتِي الصَّغِيرَةَ.", "Ich füttere meine kleine Katze."], ["جَدِّي يَحْكِي حِكَايَةً.", "Mein Großvater erzählt eine Geschichte."], ["جَدَّتِي تَخْبِزُ كَعْكًا.", "Meine Großmutter backt Kuchen."], ["غُرْفَتِي نَظِيفَةٌ وَمُرَتَّبَةٌ.", "Mein Zimmer ist sauber und ordentlich."]],
+  medium: [["الْوَلَدُ يَفْتَحُ الْبَابَ.", "Der Junge öffnet die Tür."], ["الْقِطُّ يَشْرَبُ الْحَلِيبَ.", "Die Katze trinkt Milch."], ["ذَهَبَ الْوَلَدُ لِلْمَدْرَسَةِ.", "Der Junge ging zur Schule."], ["تَلْعَبُ سَارَةُ بِالْكُرَةِ.", "Sara spielt mit dem Ball."], ["قَرَأَ أَحْمَدُ كِتَابًا.", "Ahmed las ein Buch."], ["ذَهَبْنَا مَعًا لِلْمَدْرَسَةِ.", "Wir gingen zusammen zur Schule."], ["حَفِظْتُ قَصِيدَةً جَمِيلَةً.", "Ich lernte ein schönes Gedicht auswendig."], ["نَظَّفَ الطِّفْلُ غُرْفَتَهُ.", "Das Kind räumte sein Zimmer auf."], ["رَكِبَتْ مَرْيَمُ دَرَّاجَتَهَا.", "Maryam fuhr ihr Fahrrad."], ["تَطِيرُ الطُّيُورُ عَالِيًا.", "Die Vögel fliegen hoch."], ["يَحْمِلُ أَحْمَدُ حَقِيبَتَهُ.", "Ahmed trägt seine Schultasche."], ["تَكْتُبُ مَرْيَمُ وَاجِبَهَا.", "Maryam schreibt ihre Hausaufgaben."], ["يَشْرَحُ الْمُعَلِّمُ الدَّرْسَ.", "Der Lehrer erklärt die Lektion."], ["تَجْلِسُ الْأُسْرَةُ مَعًا.", "Die Familie sitzt zusammen."], ["نُسَاعِدُ أُمَّنَا بِالطَّبْخِ.", "Wir helfen unserer Mutter beim Kochen."], ["يَشْتَرِي أَبِي الْخُضْرَوَاتِ.", "Mein Vater kauft Gemüse."], ["اخْتَارَتْ سَارَةُ فُسْتَانَهَا.", "Sara wählte ein schönes Kleid."], ["ذَهَبْنَا لِلسُّوقِ مَعًا.", "Wir gingen zusammen zum Markt."], ["يَلْتَقِي الْأَصْدِقَاءُ مَسَاءً.", "Die Freunde treffen sich nach der Schule."], ["يَرْكُضُ الْأَطْفَالُ سَرِيعًا.", "Die Kinder rennen auf dem Spielplatz."], ["تُرَتِّبُ لَيْلَى أَلْعَابَهَا.", "Layla räumt ihre Spielsachen auf."], ["يَسْقِي الْوَلَدُ الزُّهُورَ.", "Der Junge gießt die Gartenblumen."], ["شَاهَدْنَا فِيلْمًا مُضْحِكًا.", "Wir sahen einen lustigen Film."], ["زَارَتْ عَائِلَتُنَا جَدَّتِي.", "Unsere Familie besuchte gestern meine Großmutter."], ["نَحْتَفِلُ بِمِيلَادِ أُخْتِي.", "Wir feiern den Geburtstag meiner Schwester."], ["تُنَظِّفُ الْأُسْرَةُ الْبَيْتَ.", "Die Familie hilft beim Putzen des Hauses."], ["يَسْتَعِيرُ خَالِدٌ قَلَمًا.", "Khalid leiht sich einen Stift von seinem Freund."], ["تَسْبَحُ سَلْمَى يَوْمِيًّا.", "Salma schwimmt im Schwimmbad."], ["تُحَضِّرُ أُمِّي الطَّعَامَ.", "Meine Mutter bereitet eine leckere Mahlzeit zu."], ["يَقْرَأُ الطُّلَّابُ كُتُبًا.", "Die Schüler lesen in der Bibliothek."]],
+  hard: [["يَحْفَظُ الطِّفْلُ نَظَافَتَهُ.", "Das Kind achtet auf seine Sauberkeit."], ["تَتَفَتَّحُ أَزْهَارُ الْحَدِيقَةِ.", "Die Blumen des Gartens blühen auf."], ["تُحَلِّقُ الْفَرَاشَاتُ عَالِيًا.", "Die Schmetterlinge fliegen hoch."], ["يُرَتِّبُ التِّلْمِيذُ مَكْتَبَتَهُ.", "Der Schüler ordnet seine Schulbibliothek."], ["تَتَسَاقَطُ أَوْرَاقُ الشَّجَرِ.", "Die Blätter der Bäume fallen herab."], ["يَسْتَعِدُّ الْفَرِيقُ لِلْمُسَابَقَةِ.", "Das Team bereitet sich auf den Wettbewerb vor."], ["يُسَاعِدُ الْجَارُ الْمُحْتَاجَ.", "Der Nachbar hilft dem Bedürftigen."], ["يَسْتَخْدِمُ الْبَاحِثُ الْمِجْهَرَ.", "Der Forscher benutzt das Mikroskop."], ["تَتَحَرَّكُ السَّحَابَةُ بِبُطْءٍ.", "Die Wolke bewegt sich langsam."], ["يُشَارِكُ الطَّالِبُ بِفَعَالِيَّةٍ.", "Der Schüler nimmt aktiv teil."], ["يَتَعَاوَنُ الْأَصْدِقَاءُ دَائِمًا.", "Die Freunde arbeiten zusammen, um das Projekt abzuschließen."], ["تَسْتَعِدُّ الْأُسْرَةُ لِلرِّحْلَةِ.", "Die Familie bereitet sich auf die Ferienreise vor."], ["يُرَاجِعُ التِّلْمِيذُ مَعْلُومَاتِهِ.", "Der Schüler wiederholt seinen Lernstoff vor der Prüfung."], ["تُشَارِكُ مَرْيَمُ بِالْمُسَابَقَةِ.", "Maryam nimmt am Schulwettbewerb teil."], ["يَخْتَارُ الْأَطْفَالُ أَلْعَابَهُمْ.", "Die Kinder wählen ihre Spiele sorgfältig aus."], ["يَخْتَارُ الْبَائِعُ الْفَوَاكِهَ.", "Der Verkäufer hilft uns bei der Obstauswahl."], ["تَتَسَوَّقُ الْعَائِلَةُ مَعًا.", "Die Familie bummelt im Einkaufszentrum."], ["يَحْفَظُ الْأَطْفَالُ النَّظَافَةَ.", "Die Kinder halten den Strand sauber."], ["تُرَاقِبُ الْمُعَلِّمَةُ التَّلَامِيذَ.", "Die Lehrerin beobachtet die Fortschritte der Schüler."], ["يُحَضِّرُ الْأَخَوَانِ مُفَاجَأَةً.", "Die beiden Geschwister bereiten eine Überraschung für ihre Eltern vor."], ["تَجْتَمِعُ الْعَائِلَةُ لِلْعَشَاءِ.", "Die Familie versammelt sich um den Abendbrottisch."], ["يَسْتَخْدِمُ الطِّفْلُ الْمِقَصَّ.", "Das Kind benutzt die Schere vorsichtig."], ["تُسَاعِدُ سَارَةُ جَارَتَهَا.", "Sara hilft ihrer älteren Nachbarin."], ["يَتَفَقَّدُ أَحْمَدُ جَدْوَلَهُ.", "Ahmed überprüft seinen Stundenplan."], ["تُزَيِّنُ الْأُسْرَةُ الْبَيْتَ.", "Die Familie schmückt das Haus zum Fest."], ["يَتَعَلَّمُ الطِّفْلُ السَّلَامَةَ.", "Das Kind lernt die Sicherheitsregeln."], ["تَنْطَلِقُ الْحَافِلَةُ مُبَكِّرًا.", "Der Bus fährt nach Schulschluss los."], ["يُرَتِّبُ الْأَطْفَالُ الْمَكْتَبَةَ.", "Die Kinder ordnen die Leseecke."], ["تُشَجِّعُ الْمُدَرِّبَةُ الْفَرِيقَ.", "Die Trainerin ermutigt das Team zur Zusammenarbeit."], ["يَحْفَظُ التِّلْمِيذُ أَدَوَاتَهُ.", "Der Schüler bewahrt seine Materialien in der Tasche auf."]],
+};
+function dictation(level: DictationItem['level']): DictationItem[] {
+  return dictationRaw[level].map(([sentenceAr,sentenceDe],i)=>{
+    const n=String(i+1).padStart(2,'0');
+    return { id:`dictation-${level}-${n}`, level, index:i+1, sentenceAr, sentenceDe,
+      audioPath:`/assets/legacy/audio/dictation/${level}/${n}.mp3`,
+      archivePath:`legacy/RAMEZ-LEGACY-RECOVERY/audio/dictation/${level}/${n}.mp3` };
   });
 }
-export const dictationItems: DictationItem[] = [
-  ...dictation('easy', easyAr, easyDe),
-  ...dictation('medium', mediumAr, mediumDe),
-  ...dictation('hard', hardAr, hardDe),
-];
+export const dictationItems: DictationItem[] = [...dictation('easy'),...dictation('medium'),...dictation('hard')];
 
-export interface WeekendSentence { id: number; categoryAr: string; categoryDe: string; ar: string; de: string; audioAr: string; audioDe: string }
-const weekendRaw: [string, string, string, string][] = [
-  // page 1 — outings (original first page: الخروج والنزهات · Unterwegs)
-  ['الخروج والنزهات', 'Unterwegs', 'ذَهَبْتُ إِلَى الْحَدِيقَةِ مَعَ عَائِلَتِي.', 'Ich war mit meiner Familie im Park.'],
-  ['الخروج والنزهات', 'Unterwegs', 'رَكِبْتُ الدَّرَّاجَةَ قُرْبَ النَّهْرِ.', 'Ich bin am Fluss Fahrrad gefahren.'],
-  ['الخروج والنزهات', 'Unterwegs', 'زُرْتُ جَدِّي وَجَدَّتِي.', 'Ich habe meine Großeltern besucht.'],
-  ['الخروج والنزهات', 'Unterwegs', 'مَشَيْتُ فِي الْغَابَةِ وَسَمِعْتُ الطُّيُورَ.', 'Ich war im Wald und habe die Vögel gehört.'],
-  ['الخروج والنزهات', 'Unterwegs', 'لَعِبْتُ فِي الْمَلْعَبِ مَعَ أَصْدِقَائِي.', 'Ich habe mit meinen Freunden auf dem Spielplatz gespielt.'],
-  ['الخروج والنزهات', 'Unterwegs', 'ذَهَبْنَا إِلَى السُّوقِ صَبَاحًا.', 'Wir waren morgens auf dem Markt.'],
-  ['الخروج والنزهات', 'Unterwegs', 'رَأَيْتُ الْبَطَّ عِنْدَ الْبُحَيْرَةِ.', 'Ich habe die Enten am See gesehen.'],
-  // page 2 — home
-  ['في البيت', 'Zuhause', 'بَقِيتُ فِي الْبَيْتِ وَارْتَحْتُ.', 'Ich bin zu Hause geblieben und habe mich ausgeruht.'],
-  ['في البيت', 'Zuhause', 'سَاعَدْتُ أُمِّي فِي الْمَطْبَخِ.', 'Ich habe meiner Mutter in der Küche geholfen.'],
-  ['في البيت', 'Zuhause', 'رَتَّبْتُ غُرْفَتِي وَكُتُبِي.', 'Ich habe mein Zimmer und meine Bücher aufgeräumt.'],
-  ['في البيت', 'Zuhause', 'قَرَأْتُ قِصَّةً قَبْلَ النَّوْمِ.', 'Ich habe vor dem Schlafen eine Geschichte gelesen.'],
-  ['في البيت', 'Zuhause', 'رَسَمْتُ صُورَةً لِلْجَمَلِ جَمُول.', 'Ich habe ein Bild vom Kamel Jamal gemalt.'],
-  ['في البيت', 'Zuhause', 'لَعِبْتُ لُعْبَةً مَعَ أَخِي.', 'Ich habe ein Spiel mit meinem Bruder gespielt.'],
-  ['في البيت', 'Zuhause', 'شَاهَدْتُ فِيلْمًا قَصِيرًا مَعَ عَائِلَتِي.', 'Ich habe mit meiner Familie einen kurzen Film gesehen.'],
-  // page 3 — family and friends
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'أَكَلْنَا الْفُطُورَ مَعًا.', 'Wir haben zusammen gefrühstückt.'],
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'اِتَّصَلْتُ بِصَدِيقِي وَتَحَدَّثْنَا طَوِيلًا.', 'Ich habe meinen Freund angerufen und wir haben lange gesprochen.'],
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'زَارَنَا أَقْرِبَاؤُنَا فِي الْمَسَاءِ.', 'Unsere Verwandten haben uns am Abend besucht.'],
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'ضَحِكْنَا كَثِيرًا مَعًا.', 'Wir haben viel zusammen gelacht.'],
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'كَتَبْتُ رِسَالَةً لِجَدَّتِي.', 'Ich habe meiner Großmutter einen Brief geschrieben.'],
-  ['العائلة والأصدقاء', 'Familie und Freunde', 'لَعِبْنَا بِالْكُرَةِ فِي الْحَيِّ.', 'Wir haben in der Nachbarschaft Ball gespielt.'],
-  // page 4 — sport and play
-  ['الرياضة واللعب', 'Sport und Spiel', 'لَعِبْتُ كُرَةَ الْقَدَمِ.', 'Ich habe Fußball gespielt.'],
-  ['الرياضة واللعب', 'Sport und Spiel', 'سَبَحْتُ فِي الْمَسْبَحِ.', 'Ich war im Schwimmbad schwimmen.'],
-  ['الرياضة واللعب', 'Sport und Spiel', 'جَرَيْتُ فِي الْحَدِيقَةِ صَبَاحًا.', 'Ich bin morgens im Park gelaufen.'],
-  ['الرياضة واللعب', 'Sport und Spiel', 'تَدَرَّبْتُ عَلَى رُكُوبِ الدَّرَّاجَةِ.', 'Ich habe Fahrradfahren geübt.'],
-  ['الرياضة واللعب', 'Sport und Spiel', 'بَنَيْتُ بُرْجًا كَبِيرًا بِالْمُكَعَّبَاتِ.', 'Ich habe einen großen Turm aus Bauklötzen gebaut.'],
-  ['الرياضة واللعب', 'Sport und Spiel', 'حَلَلْتُ لُغْزًا صَعْبًا.', 'Ich habe ein schwieriges Rätsel gelöst.'],
-  // page 5 — food and rest
-  ['الطعام والراحة', 'Essen und Ruhe', 'أَكَلْتُ خُبْزًا طَازَجًا مَعَ الْجُبْنِ.', 'Ich habe frisches Brot mit Käse gegessen.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'شَرِبْتُ عَصِيرَ الْبُرْتُقَالِ.', 'Ich habe Orangensaft getrunken.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'خَبَزْنَا كَعْكَةً صَغِيرَةً.', 'Wir haben einen kleinen Kuchen gebacken.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'نِمْتُ مُبَكِّرًا وَاسْتَيْقَظْتُ نَشِيطًا.', 'Ich bin früh schlafen gegangen und munter aufgewacht.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'سَمِعْتُ الْمُوسِيقَى بِهُدُوءٍ.', 'Ich habe in Ruhe Musik gehört.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'كَانَتْ عُطْلَتِي جَمِيلَةً جِدًّا.', 'Mein Wochenende war sehr schön.'],
-  ['الطعام والراحة', 'Essen und Ruhe', 'أَنَا مُسْتَعِدٌّ لِأُسْبُوعٍ جَدِيدٍ.', 'Ich bin bereit für eine neue Woche.'],
+export interface WeekendSentence { id:number; categoryAr:string; categoryDe:string; ar:string; de:string; audioAr:string; audioDe:string }
+const weekendRaw: [string,string,string,string][] = [
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ إِلَى الْحَدِيقَةِ.", "Ich bin in den Park gegangen."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ إِلَى الْمَلْعَبِ.", "Ich war auf dem Spielplatz."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ إِلَى حَدِيقَةِ الْحَيَوَانَاتِ.", "Ich war im Zoo."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "اسْتَمْتَعْتُ بِاللَّعِبِ فِي الْمَاءِ.", "Ich hatte Spaß beim Spielen im Wasser."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ إِلَى السِّينَمَا.", "Ich war im Kino."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ فِي نُزْهَةٍ.", "Ich habe einen Ausflug gemacht."],
+  ["الْخُرُوجُ وَالنُّزْهَاتُ", "Unterwegs", "ذَهَبْتُ إِلَى مَدِينَةِ الْأَلْعَابِ.", "Ich war im Freizeitpark."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "لَعِبْتُ مَعَ أَصْدِقَائِي.", "Ich habe mit meinen Freunden gespielt."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "لَعِبْتُ كُرَةَ الْقَدَمِ.", "Ich habe Fußball gespielt."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "اسْتَمْتَعْتُ بِرُكُوبِ الدَّرَّاجَةِ.", "Ich hatte Spaß beim Fahrradfahren."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "لَعِبْتُ فِي الْحَدِيقَةِ.", "Ich habe im Park gespielt."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "ذَهَبْتُ لِلسِّبَاحَةِ.", "Ich bin schwimmen gegangen."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "لَعِبْتُ أَلْعَابَ الْفِيدْيُو.", "Ich habe Videospiele gespielt."],
+  ["اللَّعِبُ وَالرِّيَاضَةُ", "Spielen und Sport", "لَعِبْتُ بِالْكُرَةِ.", "Ich habe Ball gespielt."],
+  ["الْعَائِلَةُ", "Familie", "زُرْتُ جَدِّي.", "Ich habe meinen Opa besucht."],
+  ["الْعَائِلَةُ", "Familie", "زُرْتُ جَدَّتِي.", "Ich habe meine Oma besucht."],
+  ["الْعَائِلَةُ", "Familie", "زُرْتُ عَمِّي.", "Ich habe meinen Onkel besucht."],
+  ["الْعَائِلَةُ", "Familie", "لَعِبْتُ مَعَ خَالَتِي.", "Ich habe mit meiner Tante gespielt."],
+  ["الْعَائِلَةُ", "Familie", "قَضَيْتُ وَقْتًا مَعَ عَائِلَتِي.", "Ich habe Zeit mit meiner Familie verbracht."],
+  ["الْعَائِلَةُ", "Familie", "ذَهَبْتُ مَعَ عَائِلَتِي.", "Ich bin mit meiner Familie ausgegangen."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "أَكَلْتُ الْمُثَلَّجَاتِ.", "Ich habe Eis gegessen."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "أَكَلْتُ قِطْعَةً مِنَ الْفَطِيرَةِ الْإِيطَالِيَّةِ.", "Ich habe ein Stück italienischen Fladen gegessen."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "ذَهَبْتُ لِلتَّسَوُّقِ.", "Ich war einkaufen."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "فَرِحْتُ بِاللُّعْبَةِ الْجَدِيدَةِ.", "Ich habe mich über das neue Spielzeug gefreut."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "تَنَاوَلْتُ الطَّعَامَ فِي الْمَطْعَمِ.", "Ich habe im Restaurant gegessen."],
+  ["الطَّعَامُ وَالتَّسَوُّقُ", "Essen und Einkaufen", "تَنَاوَلْتُ كَأْسًا مِنَ الْعَصِيرِ.", "Ich habe ein Glas Saft getrunken."],
+  ["فِي الْبَيْتِ", "Zu Hause", "شَاهَدْتُ التِّلْفَازَ.", "Ich habe ferngesehen."],
+  ["فِي الْبَيْتِ", "Zu Hause", "شَاهَدْتُ فِيلْمًا.", "Ich habe einen Film gesehen."],
+  ["فِي الْبَيْتِ", "Zu Hause", "قَرَأْتُ كِتَابًا.", "Ich habe ein Buch gelesen."],
+  ["فِي الْبَيْتِ", "Zu Hause", "رَسَمْتُ صُورَةً.", "Ich habe ein Bild gemalt."],
+  ["فِي الْبَيْتِ", "Zu Hause", "لَعِبْتُ مَعَ أَخِي.", "Ich habe mit meinem Bruder gespielt."],
+  ["فِي الْبَيْتِ", "Zu Hause", "عَاوَنْتُ أُمِّي فِي تَرْتِيبِ الْبَيْتِ.", "Ich habe meiner Mutter beim Aufräumen geholfen."],
+  ["فِي الْبَيْتِ", "Zu Hause", "نِمْتُ طَوِيلًا.", "Ich habe lange geschlafen."],
 ];
-export const weekendSentences: WeekendSentence[] = weekendRaw.map(([categoryAr, categoryDe, ar, de], i) => {
-  const n = String(i + 1).padStart(2, '0');
-  return { id: i + 1, categoryAr, categoryDe, ar, de,
-    audioAr: `/assets/legacy/audio/weekend/${n}.mp3`, audioDe: `/assets/legacy/audio/weekend/de/${n}.mp3` };
+export const weekendSentences: WeekendSentence[] = weekendRaw.map(([categoryAr,categoryDe,ar,de],i)=>{
+  const n=String(i+1).padStart(2,'0');
+  return { id:i+1, categoryAr, categoryDe, ar, de,
+    audioAr:`/assets/legacy/audio/weekend/${n}.mp3`, audioDe:`/assets/legacy/audio/weekend/de/${n}.mp3` };
 });
 
-export interface IntroOption { id: string; ar: string; de: string; archiveAr: string; archiveDe: string }
-const hobbyNames: [string, string, string][] = [
-  ['animals', 'الْحَيَوَانَاتِ', 'Tiere'], ['baking', 'الْخَبْزِ', 'Backen'], ['basketball', 'كُرَةِ السَّلَّةِ', 'Basketball'],
-  ['building', 'الْبِنَاءِ', 'Bauen'], ['chess', 'الشِّطْرَنْجِ', 'Schach'], ['crafts', 'الْأَشْغَالِ الْيَدَوِيَّةِ', 'Basteln'],
-  ['cycling', 'رُكُوبِ الدَّرَّاجَةِ', 'Radfahren'], ['dancing', 'الرَّقْصِ', 'Tanzen'], ['drawing', 'الرَّسْمِ', 'Malen'],
-  ['football', 'كُرَةِ الْقَدَمِ', 'Fußball'], ['gardening', 'الزِّرَاعَةِ', 'Gärtnern'], ['music', 'الْمُوسِيقَى', 'Musik'],
-  ['nature', 'الطَّبِيعَةِ', 'Natur'], ['photography', 'التَّصْوِيرِ', 'Fotografieren'], ['puzzles', 'الْأَلْغَازِ', 'Rätsel'],
-  ['reading', 'الْقِرَاءَةِ', 'Lesen'], ['running', 'الْجَرْيِ', 'Laufen'], ['swimming', 'السِّبَاحَةِ', 'Schwimmen'],
-  ['technology', 'التِّقْنِيَةِ', 'Technik'], ['tennis', 'التِّنِسِ', 'Tennis'], ['travel', 'السَّفَرِ', 'Reisen'],
-];
-export const hobbyOptions: IntroOption[] = hobbyNames.map(([slug, ar, de], i) => ({
-  id: `hobby-${slug}`,
-  ar: `أَنَا أُحِبُّ ${ar}.`,
-  de: `Ich mag ${de}.`,
-  archiveAr: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/hobbies/${String(i + 1).padStart(2, '0')}.mp3`,
-  archiveDe: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/hobby-${slug}.mp3`,
+export interface IntroOption { id:string; ar:string; de:string; archiveAr:string; archiveDe:string }
+const intro=(prefix:string,items:any[]):IntroOption[]=>items.map((x)=>({
+  id:`${prefix}-${x.id}`, ar:x.ar, de:x.de,
+  archiveAr:`legacy/RAMEZ-LEGACY-RECOVERY${x.audioAr}`,
+  archiveDe:`legacy/RAMEZ-LEGACY-RECOVERY${x.audioDe}`,
 }));
-const schoolNames: [string, string, string][] = [
-  ['arabic', 'الْعَرَبِيَّةَ', 'Arabisch'], ['art', 'الْفَنَّ', 'Kunst'], ['books', 'الْكُتُبَ', 'Bücher'],
-  ['break', 'الِاسْتِرَاحَةَ', 'die Pause'], ['careful', 'الِانْتِبَاهَ فِي الدَّرْسِ', 'aufmerksam zu sein'],
-  ['english', 'الْإِنْجِلِيزِيَّةَ', 'Englisch'], ['friends', 'أَصْدِقَائِي', 'meine Freunde'],
-  ['geography', 'الْجُغْرَافِيَا', 'Erdkunde'], ['german', 'الْأَلْمَانِيَّةَ', 'Deutsch'],
-  ['goals', 'تَحْقِيقَ أَهْدَافِي', 'meine Ziele'], ['help', 'مُسَاعَدَةَ زُمَلَائِي', 'meinen Mitschülern zu helfen'],
-  ['history', 'التَّارِيخَ', 'Geschichte'], ['homework', 'أَدَاءَ الْوَاجِبِ', 'Hausaufgaben'],
-  ['library', 'الْمَكْتَبَةَ', 'die Bibliothek'], ['math', 'الرِّيَاضِيَّاتِ', 'Mathe'],
-  ['musicclass', 'دَرْسَ الْمُوسِيقَى', 'Musikunterricht'], ['projects', 'الْمَشَارِيعَ', 'Projekte'],
-  ['school', 'الْمَدْرَسَةَ', 'die Schule'], ['science', 'الْعُلُومَ', 'Sachunterricht'],
-  ['sports', 'الرِّيَاضَةَ', 'Sport'], ['teacher', 'الْمُعَلِّمَ', 'den Lehrer'],
-];
-export const schoolOptions: IntroOption[] = schoolNames.map(([slug, ar, de], i) => ({
-  id: `school-${slug}`,
-  ar: `فِي الْمَدْرَسَةِ أُحِبُّ ${ar}.`,
-  de: `In der Schule mag ich ${de}.`,
-  archiveAr: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/school/${String(i + 1).padStart(2, '0')}.mp3`,
-  archiveDe: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/school-${slug}.mp3`,
-}));
-export const ageOptions: IntroOption[] = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((age) => ({
-  id: `age-${age}`,
-  ar: `أَنَا عُمْرِي ${age} سَنَوَاتٍ.`,
-  de: `Ich bin ${age} Jahre alt.`,
-  archiveAr: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/${age}.mp3`,
-  archiveDe: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-${age}.mp3`,
-}));
-export const gradeOptions: IntroOption[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((grade) => ({
-  id: `grade-${grade}`,
-  ar: `أَنَا فِي الصَّفِّ ${grade}.`,
-  de: `Ich gehe in die ${grade}. Klasse.`,
-  archiveAr: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/${grade}.mp3`,
-  archiveDe: `legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-${grade}.mp3`,
-}));
+export const hobbyOptions: IntroOption[] = intro('hobby', [{"order": 1, "id": "football", "ar": "أَنَا أُحِبُّ كُرَةَ الْقَدَمِ.", "de": "Ich mag Fußball.", "emoji": "⚽", "audioAr": "/audio/self-intro/hobbies/01.mp3", "audioDe": "/audio/self-intro/de/hobby-football.mp3"}, {"order": 2, "id": "drawing", "ar": "أَنَا أُحِبُّ الرَّسْمَ.", "de": "Ich mag das Malen.", "emoji": "🎨", "audioAr": "/audio/self-intro/hobbies/02.mp3", "audioDe": "/audio/self-intro/de/hobby-drawing.mp3"}, {"order": 3, "id": "reading", "ar": "أَنَا أُحِبُّ الْقِرَاءَةَ.", "de": "Ich lese gerne.", "emoji": "📚", "audioAr": "/audio/self-intro/hobbies/03.mp3", "audioDe": "/audio/self-intro/de/hobby-reading.mp3"}, {"order": 4, "id": "swimming", "ar": "أَنَا أُحِبُّ السِّبَاحَةَ.", "de": "Ich mag Schwimmen.", "emoji": "🏊", "audioAr": "/audio/self-intro/hobbies/04.mp3", "audioDe": "/audio/self-intro/de/hobby-swimming.mp3"}, {"order": 5, "id": "cycling", "ar": "أَنَا أُحِبُّ رُكُوبَ الدَّرَّاجَةِ.", "de": "Ich fahre gerne Fahrrad.", "emoji": "🚲", "audioAr": "/audio/self-intro/hobbies/05.mp3", "audioDe": "/audio/self-intro/de/hobby-cycling.mp3"}, {"order": 6, "id": "music", "ar": "أَنَا أُحِبُّ الْمُوسِيقَى.", "de": "Ich mag Musik.", "emoji": "🎵", "audioAr": "/audio/self-intro/hobbies/06.mp3", "audioDe": "/audio/self-intro/de/hobby-music.mp3"}, {"order": 7, "id": "dancing", "ar": "أَنَا أُحِبُّ الرَّقْصَ.", "de": "Ich tanze gerne.", "emoji": "💃", "audioAr": "/audio/self-intro/hobbies/07.mp3", "audioDe": "/audio/self-intro/de/hobby-dancing.mp3"}, {"order": 8, "id": "building", "ar": "أَنَا أُحِبُّ تَرْكِيبَ الْمُكَعَّبَاتِ.", "de": "Ich baue gerne mit Bausteinen.", "emoji": "🧱", "audioAr": "/audio/self-intro/hobbies/08.mp3", "audioDe": "/audio/self-intro/de/hobby-building.mp3"}, {"order": 9, "id": "animals", "ar": "أَنَا أُحِبُّ الْحَيَوَانَاتِ.", "de": "Ich mag Tiere.", "emoji": "🐾", "audioAr": "/audio/self-intro/hobbies/09.mp3", "audioDe": "/audio/self-intro/de/hobby-animals.mp3"}, {"order": 10, "id": "baking", "ar": "أَنَا أُحِبُّ الْخَبْزَ وَالطَّبْخَ.", "de": "Ich backe und koche gerne.", "emoji": "🧁", "audioAr": "/audio/self-intro/hobbies/10.mp3", "audioDe": "/audio/self-intro/de/hobby-baking.mp3"}, {"order": 11, "id": "basketball", "ar": "أَنَا أُحِبُّ لُعْبَ كُرَةِ السَّلَّةِ.", "de": "Ich spiele gerne Basketball.", "emoji": "🏀", "audioAr": "/audio/self-intro/hobbies/11.mp3", "audioDe": "/audio/self-intro/de/hobby-basketball.mp3"}, {"order": 12, "id": "tennis", "ar": "أَنَا أُحِبُّ لُعْبَ التِّنِسِ.", "de": "Ich spiele gerne Tennis.", "emoji": "🎾", "audioAr": "/audio/self-intro/hobbies/12.mp3", "audioDe": "/audio/self-intro/de/hobby-tennis.mp3"}, {"order": 13, "id": "running", "ar": "أَنَا أُحِبُّ الْجَرْيَ فِي الْحَدِيقَةِ.", "de": "Ich jogge gerne im Park.", "emoji": "🏃", "audioAr": "/audio/self-intro/hobbies/13.mp3", "audioDe": "/audio/self-intro/de/hobby-running.mp3"}, {"order": 14, "id": "puzzles", "ar": "أَنَا أُحِبُّ حَلَّ الْأَلْغَازِ.", "de": "Ich löse gerne Rätsel.", "emoji": "🧩", "audioAr": "/audio/self-intro/hobbies/14.mp3", "audioDe": "/audio/self-intro/de/hobby-puzzles.mp3"}, {"order": 15, "id": "nature", "ar": "أَنَا أُحِبُّ الطَّبِيعَةَ وَالرِّحْلَاتِ.", "de": "Ich mag die Natur und Ausflüge.", "emoji": "🌳", "audioAr": "/audio/self-intro/hobbies/15.mp3", "audioDe": "/audio/self-intro/de/hobby-nature.mp3"}, {"order": 16, "id": "photography", "ar": "أَنَا أُحِبُّ التَّصْوِيرَ.", "de": "Ich fotografiere gerne.", "emoji": "📷", "audioAr": "/audio/self-intro/hobbies/16.mp3", "audioDe": "/audio/self-intro/de/hobby-photography.mp3"}, {"order": 17, "id": "crafts", "ar": "أَنَا أُحِبُّ الْأَعْمَالَ الْيَدَوِيَّةَ.", "de": "Ich bastle gerne.", "emoji": "✂️", "audioAr": "/audio/self-intro/hobbies/17.mp3", "audioDe": "/audio/self-intro/de/hobby-crafts.mp3"}, {"order": 18, "id": "chess", "ar": "أَنَا أُحِبُّ لُعْبَ الشِّطْرَنْجِ.", "de": "Ich spiele gerne Schach.", "emoji": "♟️", "audioAr": "/audio/self-intro/hobbies/18.mp3", "audioDe": "/audio/self-intro/de/hobby-chess.mp3"}, {"order": 19, "id": "gardening", "ar": "أَنَا أُحِبُّ زِرَاعَةَ النَّبَاتَاتِ.", "de": "Ich pflanze gerne Blumen und Pflanzen.", "emoji": "🌱", "audioAr": "/audio/self-intro/hobbies/19.mp3", "audioDe": "/audio/self-intro/de/hobby-gardening.mp3"}, {"order": 20, "id": "travel", "ar": "أَنَا أُحِبُّ السَّفَرَ وَاكْتِشَافَ أَمَاكِنَ جَدِيدَةٍ.", "de": "Ich reise gerne und entdecke neue Orte.", "emoji": "🧳", "audioAr": "/audio/self-intro/hobbies/20.mp3", "audioDe": "/audio/self-intro/de/hobby-travel.mp3"}, {"order": 21, "id": "technology", "ar": "أَنَا أُحِبُّ التِّقْنِيَةَ وَالْحَاسُوبَ.", "de": "Ich interessiere mich für Technik und Computer.", "emoji": "💻", "audioAr": "/audio/self-intro/hobbies/21.mp3", "audioDe": "/audio/self-intro/de/hobby-technology.mp3"}]);
+export const schoolOptions: IntroOption[] = intro('school', [{"order": 1, "id": "school", "ar": "أَنَا أَذْهَبُ إِلَى الْمَدْرَسَةِ كُلَّ يَوْمٍ.", "de": "Ich gehe jeden Tag zur Schule.", "emoji": "🏫", "audioAr": "/audio/self-intro/school/01.mp3", "audioDe": "/audio/self-intro/de/school-school.mp3"}, {"order": 2, "id": "arabic", "ar": "أَنَا أُحِبُّ اللُّغَةَ الْعَرَبِيَّةَ.", "de": "Ich mag Arabisch.", "emoji": "🔤", "audioAr": "/audio/self-intro/school/02.mp3", "audioDe": "/audio/self-intro/de/school-arabic.mp3"}, {"order": 3, "id": "german", "ar": "أَنَا أَتَعَلَّمُ اللُّغَةَ الْأَلْمَانِيَّةَ.", "de": "Ich lerne Deutsch.", "emoji": "🇩🇪", "audioAr": "/audio/self-intro/school/03.mp3", "audioDe": "/audio/self-intro/de/school-german.mp3"}, {"order": 4, "id": "math", "ar": "أَنَا أُحِبُّ الرِّيَاضِيَّاتِ.", "de": "Ich mag Mathematik.", "emoji": "➕", "audioAr": "/audio/self-intro/school/04.mp3", "audioDe": "/audio/self-intro/de/school-math.mp3"}, {"order": 5, "id": "friends", "ar": "أَنَا أَلْعَبُ مَعَ أَصْدِقَائِي فِي الْمَدْرَسَةِ.", "de": "Ich spiele mit meinen Freunden in der Schule.", "emoji": "🧒", "audioAr": "/audio/self-intro/school/05.mp3", "audioDe": "/audio/self-intro/de/school-friends.mp3"}, {"order": 6, "id": "teacher", "ar": "أَنَا أُحِبُّ مُعَلِّمَتِي وَمُعَلِّمِي.", "de": "Ich mag meine Lehrerinnen und Lehrer.", "emoji": "👩‍🏫", "audioAr": "/audio/self-intro/school/06.mp3", "audioDe": "/audio/self-intro/de/school-teacher.mp3"}, {"order": 7, "id": "homework", "ar": "أَنَا أَحُلُّ وَاجِبَاتِي الْمَدْرَسِيَّةَ.", "de": "Ich mache meine Hausaufgaben.", "emoji": "✏️", "audioAr": "/audio/self-intro/school/07.mp3", "audioDe": "/audio/self-intro/de/school-homework.mp3"}, {"order": 8, "id": "books", "ar": "أَنَا أَقْرَأُ كُتُبًا جَمِيلَةً.", "de": "Ich lese schöne Bücher.", "emoji": "📖", "audioAr": "/audio/self-intro/school/08.mp3", "audioDe": "/audio/self-intro/de/school-books.mp3"}, {"order": 9, "id": "science", "ar": "أَنَا أُحِبُّ الْعُلُومَ وَالتَّجَارِبَ.", "de": "Ich mag Naturwissenschaften und Experimente.", "emoji": "🔬", "audioAr": "/audio/self-intro/school/09.mp3", "audioDe": "/audio/self-intro/de/school-science.mp3"}, {"order": 10, "id": "history", "ar": "أَنَا أُحِبُّ التَّارِيخَ وَالْقِصَصَ الْقَدِيمَةَ.", "de": "Ich mag Geschichte und alte Geschichten.", "emoji": "🏛️", "audioAr": "/audio/self-intro/school/10.mp3", "audioDe": "/audio/self-intro/de/school-history.mp3"}, {"order": 11, "id": "geography", "ar": "أَنَا أُحِبُّ الْجُغْرَافِيَا وَالْخَرَائِطَ.", "de": "Ich mag Erdkunde und Landkarten.", "emoji": "🗺️", "audioAr": "/audio/self-intro/school/11.mp3", "audioDe": "/audio/self-intro/de/school-geography.mp3"}, {"order": 12, "id": "english", "ar": "أَنَا أَتَعَلَّمُ اللُّغَةَ الْإِنْجِلِيزِيَّةَ.", "de": "Ich lerne Englisch.", "emoji": "🌍", "audioAr": "/audio/self-intro/school/12.mp3", "audioDe": "/audio/self-intro/de/school-english.mp3"}, {"order": 13, "id": "art", "ar": "أَنَا أُحِبُّ حِصَّةَ الْفَنِّ.", "de": "Ich mag den Kunstunterricht.", "emoji": "🖍️", "audioAr": "/audio/self-intro/school/13.mp3", "audioDe": "/audio/self-intro/de/school-art.mp3"}, {"order": 14, "id": "sports", "ar": "أَنَا أُحِبُّ حِصَّةَ الرِّيَاضَةِ.", "de": "Ich mag den Sportunterricht.", "emoji": "🤸", "audioAr": "/audio/self-intro/school/14.mp3", "audioDe": "/audio/self-intro/de/school-sports.mp3"}, {"order": 15, "id": "musicclass", "ar": "أَنَا أُحِبُّ حِصَّةَ الْمُوسِيقَى.", "de": "Ich mag den Musikunterricht.", "emoji": "🎼", "audioAr": "/audio/self-intro/school/15.mp3", "audioDe": "/audio/self-intro/de/school-musicclass.mp3"}, {"order": 16, "id": "library", "ar": "أَنَا أَزُورُ مَكْتَبَةَ الْمَدْرَسَةِ.", "de": "Ich besuche die Schulbibliothek.", "emoji": "📚", "audioAr": "/audio/self-intro/school/16.mp3", "audioDe": "/audio/self-intro/de/school-library.mp3"}, {"order": 17, "id": "projects", "ar": "أَنَا أَعْمَلُ فِي مَشْرُوعَاتٍ مَعَ زُمَلَائِي.", "de": "Ich arbeite mit meinen Mitschülern an Projekten.", "emoji": "👩‍🔬", "audioAr": "/audio/self-intro/school/17.mp3", "audioDe": "/audio/self-intro/de/school-projects.mp3"}, {"order": 18, "id": "break", "ar": "أَنَا أَلْعَبُ فِي فُسْحَةِ الْمَدْرَسَةِ.", "de": "Ich spiele in der Schulpause.", "emoji": "🛝", "audioAr": "/audio/self-intro/school/18.mp3", "audioDe": "/audio/self-intro/de/school-break.mp3"}, {"order": 19, "id": "careful", "ar": "أَنَا أُحَافِظُ عَلَى نَظَافَةِ صَفِّي.", "de": "Ich halte mein Klassenzimmer sauber.", "emoji": "🧹", "audioAr": "/audio/self-intro/school/19.mp3", "audioDe": "/audio/self-intro/de/school-careful.mp3"}, {"order": 20, "id": "help", "ar": "أَنَا أُسَاعِدُ زُمَلَائِي فِي الدِّرَاسَةِ.", "de": "Ich helfe meinen Mitschülern beim Lernen.", "emoji": "🤝", "audioAr": "/audio/self-intro/school/20.mp3", "audioDe": "/audio/self-intro/de/school-help.mp3"}, {"order": 21, "id": "goals", "ar": "أَنَا أَجْتَهِدُ لِأُحَقِّقَ أَهْدَافِي.", "de": "Ich lerne fleißig, um meine Ziele zu erreichen.", "emoji": "🎯", "audioAr": "/audio/self-intro/school/21.mp3", "audioDe": "/audio/self-intro/de/school-goals.mp3"}]);
+export const ageOptions: IntroOption[] = [{"id": "age-6", "ar": "أَنَا عُمْرِي سِتَّ سَنَوَاتٍ.", "de": "Ich bin sechs Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/6.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-6.mp3"}, {"id": "age-7", "ar": "أَنَا عُمْرِي سَبْعَ سَنَوَاتٍ.", "de": "Ich bin sieben Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/7.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-7.mp3"}, {"id": "age-8", "ar": "أَنَا عُمْرِي ثَمَانِيَ سَنَوَاتٍ.", "de": "Ich bin acht Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/8.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-8.mp3"}, {"id": "age-9", "ar": "أَنَا عُمْرِي تِسْعَ سَنَوَاتٍ.", "de": "Ich bin neun Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/9.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-9.mp3"}, {"id": "age-10", "ar": "أَنَا عُمْرِي عَشْرَ سَنَوَاتٍ.", "de": "Ich bin zehn Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/10.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-10.mp3"}, {"id": "age-11", "ar": "أَنَا عُمْرِي إِحْدَى عَشْرَةَ سَنَةً.", "de": "Ich bin elf Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/11.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-11.mp3"}, {"id": "age-12", "ar": "أَنَا عُمْرِي اثْنَتَا عَشْرَةَ سَنَةً.", "de": "Ich bin zwölf Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/12.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-12.mp3"}, {"id": "age-13", "ar": "أَنَا عُمْرِي ثَلَاثَ عَشْرَةَ سَنَةً.", "de": "Ich bin dreizehn Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/13.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-13.mp3"}, {"id": "age-14", "ar": "أَنَا عُمْرِي أَرْبَعَ عَشْرَةَ سَنَةً.", "de": "Ich bin vierzehn Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/14.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-14.mp3"}, {"id": "age-15", "ar": "أَنَا عُمْرِي خَمْسَ عَشْرَةَ سَنَةً.", "de": "Ich bin fünfzehn Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/15.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-15.mp3"}, {"id": "age-16", "ar": "أَنَا عُمْرِي سِتَّ عَشْرَةَ سَنَةً.", "de": "Ich bin sechzehn Jahre alt.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/ages/16.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/age-16.mp3"}];
+export const gradeOptions: IntroOption[] = [{"id": "grade-1", "ar": "أَنَا فِي الصَّفِّ الْأَوَّلِ.", "de": "Ich gehe in die erste Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/1.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-1.mp3"}, {"id": "grade-2", "ar": "أَنَا فِي الصَّفِّ الثَّانِي.", "de": "Ich gehe in die zweite Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/2.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-2.mp3"}, {"id": "grade-3", "ar": "أَنَا فِي الصَّفِّ الثَّالِثِ.", "de": "Ich gehe in die dritte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/3.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-3.mp3"}, {"id": "grade-4", "ar": "أَنَا فِي الصَّفِّ الرَّابِعِ.", "de": "Ich gehe in die vierte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/4.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-4.mp3"}, {"id": "grade-5", "ar": "أَنَا فِي الصَّفِّ الْخَامِسِ.", "de": "Ich gehe in die fünfte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/5.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-5.mp3"}, {"id": "grade-6", "ar": "أَنَا فِي الصَّفِّ السَّادِسِ.", "de": "Ich gehe in die sechste Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/6.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-6.mp3"}, {"id": "grade-7", "ar": "أَنَا فِي الصَّفِّ السَّابِعِ.", "de": "Ich gehe in die siebte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/7.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-7.mp3"}, {"id": "grade-8", "ar": "أَنَا فِي الصَّفِّ الثَّامِنِ.", "de": "Ich gehe in die achte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/8.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-8.mp3"}, {"id": "grade-9", "ar": "أَنَا فِي الصَّفِّ التَّاسِعِ.", "de": "Ich gehe in die neunte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/9.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-9.mp3"}, {"id": "grade-10", "ar": "أَنَا فِي الصَّفِّ الْعَاشِرِ.", "de": "Ich gehe in die zehnte Klasse.", "archiveAr": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/grades/10.mp3", "archiveDe": "legacy/RAMEZ-LEGACY-RECOVERY/audio/self-intro/de/grade-10.mp3"}];
