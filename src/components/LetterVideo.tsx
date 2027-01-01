@@ -109,11 +109,13 @@ export function LetterVideo({ letter, ar, onPlayExample }: {
             {videoUrl ? (
               <video ref={videoRef} className="letter-video__player" src={videoUrl}
                 poster={poster ?? undefined} controls autoPlay playsInline preload="none"
+                controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback
+                draggable={false} onContextMenu={(e) => e.preventDefault()}
                 aria-label={ar ? `فيديو قصة حرف ${letter.nameAr} من الموقع القديم` : `Video zur Geschichte des Buchstabens ${letter.nameDe} aus dem alten Angebot`}
                 data-letter={letter.glyph} />
             ) : (
               <>
-                {poster && <img className="letter-video__poster" src={poster} alt="" />}
+                {poster && <img className="letter-video__poster" src={poster} alt="" draggable={false} onContextMenu={(e) => e.preventDefault()} />}
                 <span className="letter-video__caption">
                   {ar ? `فيديو قصة حرف ${letter.nameAr}` : `Video: Geschichte des Buchstabens ${letter.nameDe}`}
                 </span>

@@ -5,6 +5,7 @@ import { levels } from '../data/content';
 import { letters, type Letter } from '../data/letters';
 import { challengeRounds, harakat, letterById, similarPairs, soundChoices } from '../data/sounds';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
+import { createProtectedAudio } from '../security/media';
 
 export function SoundsPage() {
   const { locale, level, setLevel } = useApp();
@@ -42,7 +43,7 @@ export function SoundsPage() {
       const mod = await letter.exampleAudio();
       if (token !== playToken.current) return; // superseded by a newer tap: no overlap
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       setPlaying(letter.id);
       audio.onended = () => setPlaying(null);

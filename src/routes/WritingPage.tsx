@@ -6,6 +6,7 @@ import { letters } from '../data/letters';
 import { formLabels, guideOpacity, hasInk, nonConnecting, penColors, writingWords, type Stroke } from '../data/writing';
 import type { Word } from '../data/words';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
+import { createProtectedAudio } from '../security/media';
 
 // Writing canvas: SVG with normalized (0..1) stroke coordinates, so drawing
 // survives resize/orientation changes exactly. Pointer Events cover mouse,
@@ -81,7 +82,7 @@ export function WritingPage() {
       const mod = await word.audio();
       if (token !== playToken.current) return;
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       await audio.play();
     } catch { /* honest silence; no fake success */ }

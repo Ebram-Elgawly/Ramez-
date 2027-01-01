@@ -8,6 +8,7 @@ import {
   adventureSteps, findChoices, findCount, games, memoryDeck, seededShuffle, sentencePool,
 } from '../data/games';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
+import { createProtectedAudio } from '../security/media';
 
 // Games World: six genuinely playable games reusing the Learning Engine,
 // verified letters/words and the original example-word recordings (each
@@ -38,7 +39,7 @@ export function GamesPage() {
       const mod = await word.audio();
       if (token !== playToken.current) return;
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       await audio.play();
     } catch { setAudioError(true); }

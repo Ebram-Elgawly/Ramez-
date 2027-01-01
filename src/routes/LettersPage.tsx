@@ -5,6 +5,7 @@ import { levels } from '../data/content';
 import { letters, type Letter } from '../data/letters';
 import { LetterVideo } from '../components/LetterVideo';
 import { ActivityShell, ChoiceActivity, optionCount, useProgress } from '../learning/engine';
+import { createProtectedAudio } from '../security/media';
 
 function choicesFor(target: Letter, count: number) {
   const others = letters.filter((l) => l.id !== target.id);
@@ -32,7 +33,7 @@ export function LettersPage() {
     try {
       const mod = await letter.exampleAudio();
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       await audio.play();
       discover(`letter-${letter.id}`);

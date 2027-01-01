@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createProtectedAudio } from '../security/media';
 
 // Original legacy recordings, SHA-256-verified against the archive manifest
 // and transcoded to mono MP3 (stories 64 kbps, other speech 40 kbps) as
@@ -43,7 +44,7 @@ export function LegacyAudioButton({ audioPath, text, lang, label, fallbackLabel 
     try {
       const mod = await load();
       audioRef.current?.pause();
-      const audio = new Audio(mod.default);
+      const audio = createProtectedAudio(mod.default);
       audioRef.current = audio;
       await audio.play();
       setUsedFallback(false);
