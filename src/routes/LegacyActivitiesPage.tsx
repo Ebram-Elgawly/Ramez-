@@ -10,7 +10,7 @@ import { ActivityShell, useProgress } from '../learning/engine';
 import { AnimatedCatchGame } from '../components/AnimatedCatchGame';
 import { HunterPortraitSvg } from '../components/HunterCharacters';
 import type { Heroes3DHandle, ShotResult } from '../components/Heroes3D';
-import { playGoalCheer, playWrongBuzz } from '../components/heroesSounds';
+import { playGoalCheer, playWrongBuzz, unlockHeroesAudio } from '../components/heroesSounds';
 
 // Three.js loads only when the heroes game opens.
 const Heroes3D = lazy(() => import('../components/Heroes3D').then((m) => ({ default: m.Heroes3D })));
@@ -201,6 +201,8 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
   const heroes3dRef = useRef<Heroes3DHandle | null>(null);
   const [heroReady, setHeroReady] = useState(false);
   const [heroSound, setHeroSound] = useState(true);
+  const [heroAudioReady, setHeroAudioReady] = useState(false);
+  const unlockHeroAudio = () => { void unlockHeroesAudio().then(setHeroAudioReady); };
   const [heroSoundCue, setHeroSoundCue] = useState<{ kind: 'cheer' | 'wrong'; count: number } | null>(null);
   const heroTargetForm = heroLetter.forms[shot % 4]!;
   const heroJerseyWord = heroLetters.find((h) => h.letter === heroLetter.glyph)?.heroName ?? heroLetter.exampleAr;
@@ -516,7 +518,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           {letters.map((letter) => (
             <button key={letter.id} type="button" className="heroes-letter-card"
               aria-pressed={heroLetterId === letter.id} aria-label={`${letter.glyph} ${letter.nameAr}`}
-              onClick={() => { setHeroLetterId(letter.id); setHeroPhase('confirm'); }}>
+              onClick={() => { unlockHeroAudio(); setHeroLetterId(letter.id); setHeroPhase('confirm'); }}>
               {letter.glyph}
             </button>
           ))}
@@ -529,7 +531,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
           <p>{ar ? `اسحب الكرة إلى المرمى الذي يحمل شكل حرف ${heroLetter.nameAr}. وعلى ظهر تيشيرت اللاعب اسم «${heroJerseyWord}» وحرفه الأول منوّر.` : `Ziehe den Ball in das Tor mit der Form von ${heroLetter.nameDe}. Auf dem Trikot steht «${heroJerseyWord}» mit leuchtendem Anfangsbuchstaben.`}</p>
           <div className="sound-row" style={{ justifyContent: 'center' }}>
             <button type="button" className="catch-start-button"
-              onClick={() => { setShot(0); setGoals(0); setHeroMsg(''); setHeroReady(false); setHeroPhase('play'); }}>
+              onClick={() => { unlockHeroAudio(); setShot(0); setGoals(0); setHeroMsg(''); setHeroReady(false); setHeroPhase('play'); }}>
               {ar ? 'ابدأ التسديد' : 'Schießen starten · ابدأ التسديد'}
             </button>
             <button type="button" className="button button--quiet" onClick={() => setHeroPhase('choose')}>
@@ -547,11 +549,12 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
       <p className="word-prompt" lang="ar" dir="rtl">{heroTargetForm}</p>
       <div className="sound-row" style={{ justifyContent: 'center' }}>
         <button type="button" className="button button--quiet" data-testid="heroes-sound"
-          aria-pressed={heroSound} onClick={() => setHeroSound(!heroSound)}>
-          {heroSound ? dual('🔊 الصَّوْتُ', '🔊 Ton an') : dual('🔇 كَتْمٌ', '🔇 Stumm')}
+          aria-pressed={heroSound} data-audio-ready={heroAudioReady}
+          onClick={() => { unlockHeroAudio(); setHeroSound(!heroSound); }}>
+          {heroSound ? (heroAudioReady ? dual('🔊 الصَّوْتُ جَاهِزٌ', '🔊 Ton bereit') : dual('🔊 فَعِّلِ الصَّوْتَ', '🔊 Ton aktivieren')) : dual('🔇 كَتْمٌ', '🔇 Stumm')}
         </button>
       </div>
-      <div className="heroes-arena heroes-stadium"
+      <div className="heroes-arena heroes-stadium" onPointerDownCapture={unlockHeroAudio}
         data-hero-sound={heroSoundCue?.kind ?? 'none'} data-hero-sound-count={heroSoundCue?.count ?? 0}>
         <Suspense fallback={<p className="heroes3d-loading">{dual('جارٍ تجهيز الملعب ثلاثي الأبعاد…', '3D-Platz wird geladen…')}</p>}>
           <Heroes3D ref={heroes3dRef} goals={heroGoals} shotKey={shot}
@@ -564,7 +567,7 @@ export function LegacyActivitiesPage({ only, embedded = false, animalLetter, loc
             data-goal-key={goal.key}
             className={`word-card legacy-select heroes-goal-card${hitGoal === goal.key ? ' heroes-goal-hit' : ''}`}
             aria-label={`${dual('سدّد نحو مرمى يحمل', 'Schieße auf das Tor mit')} ${goal.form}`}
-            onClick={() => { setHitGoal(goal.key); heroes3dRef.current?.shootAtGoal(i); }}>
+            onClick={() => { unlockHeroAudio(); setHitGoal(goal.key); heroes3dRef.current?.shootAtGoal(i); }}>
             <span aria-hidden="true">🥅</span><strong lang="ar" dir="rtl">{goal.form}</strong>
           </button>)}
         </div>

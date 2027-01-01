@@ -127,3 +127,19 @@ test('heroes 3d: applause on correct goal, wrong buzz on wrong goal, mute silenc
   await expect(arena).toHaveAttribute('data-hero-sound-count', '2');
   expect(await audioStarts()).toBe(beforeMute);
 });
+
+test('heroes 3d: iPhone tap unlocks audio inside the gesture', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/worlds/games-city/heroes');
+  await page.locator('.heroes-letter-card').first().click();
+  await page.getByRole('button', { name: /ابدأ التسديد/ }).click();
+  await expect(page.getByTestId('heroes-3d-canvas')).toBeVisible();
+  // Unlock must have happened synchronously in the tap gesture (iOS rule),
+  // so the context is running before any result sound is due.
+  await expect(page.getByTestId('heroes-sound')).toHaveAttribute('data-audio-ready', 'true', { timeout: 5000 });
+  await page.waitForTimeout(900);
+  await page.locator('[data-goal-key]').first().click();
+  await expect.poll(async () => page.locator('.heroes-arena').getAttribute('data-hero-sound'), { timeout: 9000 })
+    .toMatch(/cheer|wrong/);
+});

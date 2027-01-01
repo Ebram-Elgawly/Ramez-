@@ -5,15 +5,67 @@
 // caller gates them behind the sound toggle; calm mode is quieter/shorter.
 
 let audioCtx: AudioContext | null = null;
+let listenersInstalled = false;
+let unlockBufferPlayed = false;
 
-function ctx(): AudioContext | null {
+function ensureCtx(): AudioContext | null {
   try {
-    audioCtx ??= new AudioContext();
-    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    if (!audioCtx) {
+      const AC = window.AudioContext
+        ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (!listenersInstalled && typeof document !== 'undefined') {
+      listenersInstalled = true;
+      const wake = () => { if (audioCtx && audioCtx.state !== 'running') void audioCtx.resume().catch(() => undefined); };
+      document.addEventListener('visibilitychange', wake);
+      window.addEventListener('pageshow', wake);
+      window.addEventListener('focus', wake);
+    }
     return audioCtx;
   } catch {
     return null; // sound is optional
   }
+}
+
+/**
+ * iOS Safari only unlocks WebAudio inside a user gesture. The result sound
+ * fires seconds after the shot gesture ends, so creating/resuming the
+ * context then leaves it 'suspended' and silent on iPhone (desktop Chrome
+ * is lenient, which is why it worked on laptop). Call this synchronously
+ * from pointerdown/click handlers: start, aim, goal buttons, sound toggle.
+ */
+export function unlockHeroesAudio(): Promise<boolean> {
+  const ac = ensureCtx();
+  if (!ac) return Promise.resolve(false);
+  if (ac.state === 'running') return Promise.resolve(true);
+  if (unlockBufferPlayed) return ac.resume().then(() => ac.state === 'running').catch(() => false);
+  unlockBufferPlayed = true;
+  try {
+    // Silent buffer played inside the gesture is the classic iOS unlock.
+    const src = ac.createBufferSource();
+    src.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+    src.connect(ac.destination);
+    src.start(0);
+  } catch { /* resume below still applies */ }
+  return ac.resume().then(() => ac.state === 'running').catch(() => false);
+}
+
+export function heroesAudioState(): string {
+  return audioCtx?.state ?? 'none';
+}
+
+/** Schedule now if running; otherwise resume first and schedule on wake. */
+function withRunningCtx(schedule: (ac: AudioContext) => void) {
+  const ac = ensureCtx();
+  if (!ac) return;
+  if (ac.state === 'running') { schedule(ac); return; }
+  let scheduled = false;
+  const runOnce = () => { if (!scheduled && ac.state === 'running') { scheduled = true; schedule(ac); } };
+  void ac.resume().then(runOnce).catch(() => undefined);
+  // Immediate retry in case resume resolves without a state flip event.
+  window.setTimeout(runOnce, 400);
 }
 
 function noiseBuffer(ac: AudioContext, seconds: number): AudioBuffer {
@@ -40,8 +92,10 @@ function clap(ac: AudioContext, at: number, gainValue: number, buffer: AudioBuff
 
 /** Crowd applause + light cheer for a goal in the correct letter goal. */
 export function playGoalCheer(calm = false) {
-  const ac = ctx();
-  if (!ac) return;
+  withRunningCtx((ac) => scheduleGoalCheer(ac, calm));
+}
+
+function scheduleGoalCheer(ac: AudioContext, calm = false) {
   const now = ac.currentTime;
   const duration = calm ? 0.9 : 1.7;
   const level = calm ? 0.35 : 1;
@@ -90,8 +144,10 @@ export function playGoalCheer(calm = false) {
 
 /** Gentle wrong/error buzz for a wrong goal or a missed ball. */
 export function playWrongBuzz(calm = false) {
-  const ac = ctx();
-  if (!ac) return;
+  withRunningCtx((ac) => scheduleWrongBuzz(ac, calm));
+}
+
+function scheduleWrongBuzz(ac: AudioContext, calm = false) {
   const now = ac.currentTime;
   const level = calm ? 0.4 : 1;
   // Two short descending buzzes — clearly "wrong", but soft for children.
