@@ -62,6 +62,11 @@ function BirdSvg({ bird }: { bird: FlyBird }) {
   );
 }
 
+// The bow grip / nocked-arrow point in the hunter SVG (viewBox 170×160):
+// where the hunter's hand, the bowstring and the drawn arrow all meet.
+// The launched arrow must start exactly here — never at the hunter's head.
+export const BOW_POINT = { x: 118 / 170, y: 78 / 160 };
+
 function HunterSvg({ letter, emoji }: { letter: string; emoji: string }) {
   const bow = (
     <g className="catch-bow">
@@ -69,6 +74,7 @@ function HunterSvg({ letter, emoji }: { letter: string; emoji: string }) {
       <line x1="118" y1="38" x2="118" y2="118" stroke="#f8fafc" strokeWidth="2.5" />
       <line x1="86" y1="78" x2="138" y2="78" stroke="#b45309" strokeWidth="4" strokeLinecap="round" />
       <path d="M138 68 L154 78 L138 88 Z" fill="#ef4444" />
+      <circle data-testid="catch-bow-center" cx="118" cy="78" r="3" fill="#92400e" />
     </g>
   );
   if (letter === 'ت') return (
@@ -136,10 +142,11 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
   const [paused, setPaused] = useState(false);
   const [calm, setCalm] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [arrow, setArrow] = useState<{ x: number; y: number; key: number } | null>(null);
+  const [arrow, setArrow] = useState<{ sx: number; sy: number; x: number; y: number; key: number } | null>(null);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const [shakeId, setShakeId] = useState<number | null>(null);
   const sceneRef = useRef<HTMLDivElement | null>(null);
+  const hunterRef = useRef<HTMLDivElement | null>(null);
   const done = caught >= 10;
 
   const reset = useCallback(() => {
@@ -153,7 +160,21 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
     const rect = el.getBoundingClientRect();
     const x = scene ? ((rect.left + rect.width / 2 - scene.left) / scene.width) * 100 : 60;
     const y = scene ? ((rect.top + rect.height / 2 - scene.top) / scene.height) * 100 : 30;
-    setArrow({ x, y, key: Date.now() });
+    // Arrow origin = the bow grip in the hunter's hand, measured live from
+    // the bow-center marker itself (accounts for the hunter's bobbing
+    // transform and every scene size/breakpoint).
+    const bow = sceneRef.current
+      ?.querySelector('[data-testid="catch-bow-center"]')?.getBoundingClientRect();
+    const hunter = hunterRef.current?.getBoundingClientRect();
+    const sx = scene && bow
+      ? ((bow.left + bow.width / 2 - scene.left) / scene.width) * 100
+      : scene && hunter
+        ? ((hunter.left + hunter.width * BOW_POINT.x - scene.left) / scene.width) * 100 : 18;
+    const sy = scene && bow
+      ? ((bow.top + bow.height / 2 - scene.top) / scene.height) * 100
+      : scene && hunter
+        ? ((hunter.top + hunter.height * BOW_POINT.y - scene.top) / scene.height) * 100 : 76;
+    setArrow({ sx, sy, x, y, key: Date.now() });
     window.setTimeout(() => setArrow(null), 520);
     if (bird.correct) {
       const next = caught + 1;
@@ -213,13 +234,13 @@ export function AnimatedCatchGame({ game, ar, onComplete }: {
             ? `اِصْطَدِ الطُّيُورَ الَّتِي تَحْمِلُ أَشْكَالَ حَرْفِ ${game.letterNameAr}! · Fange die Vögel mit ${game.letterNameDe}!`
             : `Fange die Vögel mit den Formen von ${game.letterNameDe}! · اِصْطَدْ أَشْكَالَ ${game.letterNameAr}!`)}
         </div>
-        <div className="catch-hunter" aria-hidden="true">
+        <div ref={hunterRef} className="catch-hunter" aria-hidden="true">
           <HunterSvg letter={game.letter} emoji={game.emoji} />
         </div>
         {arrow && (
           <svg className="catch-arrow-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line key={arrow.key} data-testid="catch-arrow" className="catch-arrow"
-              x1="13" y1="72" x2={arrow.x} y2={arrow.y} />
+              x1={arrow.sx} y1={arrow.sy} x2={arrow.x} y2={arrow.y} />
           </svg>
         )}
         {birds.map((bird, i) => (

@@ -17,11 +17,34 @@ test('crocodile catch game: birds really fly, arrow shoots, score grows', async 
   const box2 = await first.boundingBox();
   expect(box1 && box2 && Math.abs(box2.x - box1.x)).toBeGreaterThan(15);
 
-  // Pause, then shoot a correct bird: arrow appears and score becomes 1/10.
+  // Pause, then shoot a correct bird right of the hunter: the arrow must
+  // start at the bow in the hunter's hand (not at his eyes/head).
   await page.getByTestId('catch-pause').click();
-  const correct = page.locator('[data-testid="catch-bird"][data-correct="true"]').first();
-  await correct.click({ force: true });
-  await expect(page.getByTestId('catch-arrow')).toBeVisible();
+  const bow = await page.getByTestId('catch-bow-center').boundingBox();
+  expect(bow).not.toBeNull();
+  const bowCx = bow!.x + bow!.width / 2;
+  const bowCy = bow!.y + bow!.height / 2;
+  const correctBirds = page.locator('[data-testid="catch-bird"][data-correct="true"]');
+  let target = correctBirds.first();
+  for (let i = 0; i < await correctBirds.count(); i++) {
+    const box = await correctBirds.nth(i).boundingBox();
+    if (box && box.x > bowCx && box.y + box.height / 2 < bowCy) { target = correctBirds.nth(i); break; }
+  }
+  await target.click({ force: true });
+  const arrow = page.getByTestId('catch-arrow');
+  await expect(arrow).toBeVisible();
+  // Arrow origin (x1,y1 in scene %) must equal the bow grip position.
+  // Re-measure bow + scene now (same frame) to avoid scroll offsets.
+  const sceneBox = await scene.boundingBox();
+  const bowNow = await page.getByTestId('catch-bow-center').boundingBox();
+  expect(sceneBox).not.toBeNull();
+  expect(bowNow).not.toBeNull();
+  const expectedSx = ((bowNow!.x + bowNow!.width / 2 - sceneBox!.x) / sceneBox!.width) * 100;
+  const expectedSy = ((bowNow!.y + bowNow!.height / 2 - sceneBox!.y) / sceneBox!.height) * 100;
+  expect(Math.abs(Number(await arrow.getAttribute('x1')) - expectedSx)).toBeLessThan(1.5);
+  expect(Math.abs(Number(await arrow.getAttribute('y1')) - expectedSy)).toBeLessThan(1.5);
+  await page.waitForTimeout(120);
+  await scene.screenshot({ path: 'docs/screenshots/crocodile-arrow-from-bow.png' });
   await expect(page.getByTestId('catch-score')).toContainText('1 / 10');
 
   // Wrong bird: gentle message, score unchanged.
